@@ -1,6 +1,8 @@
 (() => {
   const list = document.querySelector("#location-list");
   const select = document.querySelector("#location-select");
+  const countInput = document.querySelector("#available-spaces");
+  const capacityHint = document.querySelector("#capacity-hint");
   const rackCount = document.querySelector("#rack-count");
   const form = document.querySelector("#analyze-form");
   const zone = document.querySelector("#upload-zone");
@@ -21,8 +23,16 @@
 
   function setLocation(id) {
     select.value = id;
+    const location = locations.find((item) => item.id === id);
+    if (location) {
+      countInput.max = String(location.capacity);
+      countInput.placeholder = `0–${location.capacity} open positions`;
+      capacityHint.textContent = `of ${location.capacity} positions`;
+      if (Number(countInput.value) > location.capacity) countInput.value = "";
+    }
     document.querySelectorAll(".location-row").forEach((row) => {
       row.classList.toggle("selected", row.dataset.id === id);
+      row.setAttribute("aria-pressed", String(row.dataset.id === id));
     });
   }
 
@@ -40,13 +50,45 @@
       row.type = "button";
       row.className = `location-row${index === 0 ? " selected" : ""}`;
       row.dataset.id = item.id;
-      row.innerHTML = `<span class="rack-icon" aria-hidden="true">⌁</span><span class="rack-info"><strong></strong><small></small></span><span class="rack-arrow" aria-hidden="true">›</span>`;
+      row.setAttribute("aria-pressed", String(index === 0));
+      row.innerHTML = `<span class="rack-icon" aria-hidden="true">⌁</span><span class="rack-info"><strong></strong><small></small><span class="rack-latest">Waiting for first rider report</span></span><span class="rack-arrow" aria-hidden="true">›</span>`;
       row.querySelector(".rack-info strong").textContent = item.name;
-      row.querySelector(".rack-info small").textContent = `${item.area}  ·  ${item.capacity} rack positions`;
+      row.querySelector(".rack-info small").textContent = `${item.area}  ·  ${item.capacity} sample positions`;
       row.addEventListener("click", () => setLocation(item.id));
       list.append(row);
     });
     setLocation(items[0]?.id || "");
+    loadReports();
+  }
+
+  function ageLabel(minutes) {
+    if (minutes === 0) return "just now";
+    if (minutes < 60) return `${minutes} min ago`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours} hr ago`;
+    return `${Math.floor(hours / 24)} days ago`;
+  }
+
+  async function loadReports() {
+    try {
+      const response = await fetch("/api/reports");
+      if (!response.ok) return;
+      const reports = await response.json();
+      reports.forEach((report) => {
+        const row = list.querySelector(`[data-id="${CSS.escape(report.location_id)}"]`);
+        if (!row) return;
+        const latest = row.querySelector(".rack-latest");
+        if (report.available_spaces === null) {
+          latest.textContent = "Waiting for first rider report";
+          latest.className = "rack-latest";
+          return;
+        }
+        latest.textContent = `${report.available_spaces} free · ${ageLabel(report.age_minutes)}`;
+        latest.className = `rack-latest ${report.fresh ? "fresh" : "stale"}`;
+      });
+    } catch (error) {
+      // Rack selection and reporting still work if the summary request is temporarily unavailable.
+    }
   }
 
   async function loadLocations() {
@@ -119,7 +161,7 @@
     submit.querySelector("span:first-child").textContent = "Checking the photo…";
     result.hidden = true;
     try {
-      const response = await fetch("/api/analyze", { method: "POST", body: new FormData(form) });
+      const response = await fetch("/api/report", { method: "POST", body: new FormData(form) });
       const payload = await response.json();
       result.classList.toggle("error", !response.ok);
       if (!response.ok) {
@@ -127,9 +169,10 @@
         result.querySelector("p").textContent = payload.error || "Please try another photo.";
       } else {
         const stamp = new Date(payload.analyzed_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
-        result.innerHTML = `<h3><span class="result-number"></span> estimated spaces</h3><p class="result-caption"></p>`;
-        result.querySelector(".result-number").textContent = payload.available_estimate;
-        result.querySelector(".result-caption").textContent = `${payload.location} · Checked ${stamp}. ${payload.warning}`;
+        result.innerHTML = `<h3><span class="result-number"></span> open positions reported</h3><p class="result-caption"></p>`;
+        result.querySelector(".result-number").textContent = payload.available_spaces;
+        result.querySelector(".result-caption").textContent = `${payload.location} · Shared ${stamp}. ${payload.message}`;
+        await loadReports();
       }
     } catch (error) {
       result.classList.add("error");
@@ -137,7 +180,7 @@
     } finally {
       result.hidden = false;
       submit.disabled = false;
-      submit.querySelector("span:first-child").textContent = "Check this rack";
+      submit.querySelector("span:first-child").textContent = "Share this report";
       result.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
   });

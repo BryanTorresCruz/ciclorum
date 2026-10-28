@@ -1,5 +1,6 @@
 import json
 import os
+import sqlite3
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -18,6 +19,88 @@ def get_locations():
         return json.load(file)
 
 
+def initialize_report_store(database):
+    Path(database).parent.mkdir(parents=True, exist_ok=True)
+    with sqlite3.connect(database) as connection:
+        connection.execute(
+            """CREATE TABLE IF NOT EXISTS reports (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                location_id TEXT NOT NULL,
+                available_spaces INTEGER NOT NULL,
+                reported_at TEXT NOT NULL
+            )"""
+        )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS reports_location_time ON reports(location_id, reported_at DESC)"
+        )
+
+
+def get_latest_reports(database):
+    locations = get_locations()
+    with sqlite3.connect(database) as connection:
+        connection.row_factory = sqlite3.Row
+        latest = {
+            row["location_id"]: dict(row)
+            for row in connection.execute(
+                """SELECT r.location_id, r.available_spaces, r.reported_at
+                   FROM reports r
+                   INNER JOIN (SELECT location_id, MAX(id) AS newest_id
+                               FROM reports GROUP BY location_id) latest
+                   ON r.id = latest.newest_id"""
+            )
+        }
+    now = datetime.now(timezone.utc)
+    results = []
+    for location in locations:
+        row = latest.get(location["id"])
+        age_minutes = None
+        fresh = False
+        if row:
+            reported = datetime.fromisoformat(row["reported_at"])
+            age_minutes = max(0, int((now - reported).total_seconds() // 60))
+            fresh = age_minutes <= int(location.get("freshness_minutes", 30))
+        results.append({
+            "location_id": location["id"],
+            "available_spaces": row["available_spaces"] if row else None,
+            "reported_at": row["reported_at"] if row else None,
+            "age_minutes": age_minutes,
+            "fresh": fresh,
+        })
+    return results
+
+
+def submit_report(upload, location_id, available_spaces, database):
+    location = next((item for item in get_locations() if item["id"] == location_id), None)
+    if location is None:
+        raise ValueError("Select one of the supported rack locations.")
+    try:
+        available = int(available_spaces)
+    except (TypeError, ValueError):
+        raise ValueError("Enter the number of free rack positions you saw.")
+    capacity = int(location["capacity"])
+    if available < 0 or available > capacity:
+        raise ValueError(f"Enter a number from 0 to {capacity} for this sample rack.")
+
+    frame, _raw = _read_and_check_image(upload)
+    # The photo is only decoded in memory. The MVP stores the count and time, never the image.
+    reported_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    with sqlite3.connect(database) as connection:
+        connection.execute(
+            "INSERT INTO reports(location_id, available_spaces, reported_at) VALUES (?, ?, ?)",
+            (location_id, available, reported_at),
+        )
+    return {
+        "location_id": location_id,
+        "location": location["name"],
+        "available_spaces": available,
+        "capacity": capacity,
+        "reported_at": reported_at,
+        "status": "community_report",
+        "message": "Thanks for sharing. This is a rider-reported snapshot, not a live or AI-verified count.",
+        "image_quality": {"width": int(frame.shape[1]), "height": int(frame.shape[0])},
+    }
+
+
 def _model_paths():
     config = os.getenv("CICLORUM_MODEL_CONFIG")
     weights = os.getenv("CICLORUM_MODEL_WEIGHTS")
@@ -30,10 +113,7 @@ def _model_paths():
     return config, weights, names
 
 
-def analyze_upload(upload, location_id):
-    location = next((item for item in get_locations() if item["id"] == location_id), None)
-    if location is None:
-        raise ValueError("Select one of the supported rack locations.")
+def _read_and_check_image(upload):
     suffix = Path(upload.filename or "").suffix.lower()
     if suffix not in ALLOWED_EXTENSIONS:
         raise ValueError("Use a JPG, PNG, or WEBP image.")
@@ -54,6 +134,18 @@ def analyze_upload(upload, location_id):
         raise ValueError("This photo looks too blurry for a dependable estimate. Try a sharper image.")
     if brightness < 28 or brightness > 238:
         raise ValueError("Lighting is too dark or washed out. Try again in more even light.")
+    return frame, raw
+
+
+def analyze_upload(upload, location_id):
+    location = next((item for item in get_locations() if item["id"] == location_id), None)
+    if location is None:
+        raise ValueError("Select one of the supported rack locations.")
+    frame, _raw = _read_and_check_image(upload)
+    height, width = frame.shape[:2]
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+    blur_score = float(cv2.Laplacian(gray, cv2.CV_64F).var())
+    brightness = float(gray.mean())
 
     config, weights, names_path = _model_paths()
     started = time.perf_counter()

@@ -45,12 +45,12 @@ Dates are a working proposal, not confirmed commitments; Angel should adjust the
 
 ## Product requirements
 
-1. Select a supported rack and upload JPG, PNG, or WEBP up to 10 MB.
+1. Select a supported rack, enter the free positions seen, and upload JPG, PNG, or WEBP up to 10 MB.
 2. Reject corrupt, unsupported, too small, badly lit, or blurry images with a useful message.
-3. On a validated model result, show rack, estimate, analysis time, confidence/quality warning, and freshness caveat.
-4. Store no unnecessary personal information. The prototype removes each upload after request processing.
+3. Show the latest rider report for each rack with its age and an explicit stale status.
+4. Store only rack ID, reported count, and server timestamp; discard each uploaded photo after in-memory validation.
 5. Support three rack records with explicit capacity and a stated rack-position definition.
-6. Do not claim live, reserved, or guaranteed availability.
+6. Do not claim live, AI-verified, reserved, or guaranteed availability.
 
 ## Acceptance evidence
 
@@ -58,7 +58,7 @@ Dates are a working proposal, not confirmed commitments; Angel should adjust the
 - Vision: exact or within-one count on at least 85% of clear, framed, held-out images. Report numerator and denominator, plus error by rack and condition.
 - Reliability: at least 90% of valid pilot images complete processing; malformed and oversized uploads are safely rejected.
 - Performance: report median and 95th percentile end-to-end time on the named device/server; compare against the ~10-second objective.
-- Privacy: document permission status, retention, access, and handling of faces/plates before any user pilot.
+- Privacy: document permission status, retention, access, and handling of faces/plates before any user pilot. The MVP itself does not retain uploaded photos.
 
 ## Decision log to resolve
 
