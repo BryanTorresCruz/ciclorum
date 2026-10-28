@@ -1,0 +1,5 @@
+[
+  {"id":"rack-north","name":"North Campus Rack","area":"Sample location","capacity":12,"freshness_minutes":30},
+  {"id":"rack-center","name":"Central Campus Rack","area":"Sample location","capacity":16,"freshness_minutes":30},
+  {"id":"rack-south","name":"South Campus Rack","area":"Sample location","capacity":10,"freshness_minutes":30}
+]
