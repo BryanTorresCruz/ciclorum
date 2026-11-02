@@ -16,6 +16,18 @@ The MVP includes a responsive web app, local SQLite report history, photo and co
 4. Start the app with `python run.py`.
 5. Open `http://127.0.0.1:5000`.
 
+## Judging rider reports
+
+Station cards label the latest report as Fresh, Outdated, or No reports. Freshness uses each station's configured `freshness_minutes` window (currently 30 minutes), not a confidence score. Selecting a station shows its last 10 reports, newest first, with local submission times. The page refreshes reports every minute while visible and offers a manual Refresh button. A failed refresh is shown explicitly.
+
+The newest submission supplies the directory count. To correct a mistake, submit a new count with a recent photo; earlier entries remain in the history. Different counts can reflect changing parking availability and are not independent verification. Reports remain anonymous and are not linked to accounts.
+
+## Phone use and accessibility
+
+The interface has phone navigation, large touch controls, labeled form hints, visible keyboard focus, skip links, and password visibility buttons. Upload errors stay beside the photo control and report submission results receive keyboard focus. Automatic report updates can be paused with the checkbox beside the history. Background updates do not announce every refresh. Motion preferences are respected when scrolling to results. On phones, history uses the page scroll instead of a nested scrolling panel.
+
+These features still need hands-on checks with real phones, browser zoom, and screen readers before a campus pilot; automated markup and interaction checks do not establish accessibility conformance.
+
 ## Accounts
 
 Students can register with a name, email, and password, then sign in from the account page. Passwords are stored as one-way hashes in the local SQLite database. Visitors can choose **Continue as guest**; guest sessions are temporary and do not create a saved account. The app currently does not verify student email addresses, recover forgotten passwords, or link reports to a specific account. It is a local prototype, not a production identity service. A random session signing key is kept in the ignored `instance/session.secret` file; deployments should set `CICLORUM_SECRET_KEY` and enable `CICLORUM_COOKIE_SECURE=true` when served over HTTPS.

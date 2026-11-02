@@ -9,6 +9,7 @@ from app.services import (
     create_user,
     get_locations,
     get_latest_reports,
+    get_report_history,
     get_user_by_email,
     submit_report,
     verify_password,
@@ -119,7 +120,20 @@ def locations():
 
 @api.get("/api/reports")
 def reports():
-    return jsonify(get_latest_reports(current_app.config["REPORT_DATABASE"]))
+    response = jsonify(get_latest_reports(current_app.config["REPORT_DATABASE"]))
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@api.get("/api/reports/<location_id>/history")
+def report_history(location_id):
+    try:
+        result = get_report_history(current_app.config["REPORT_DATABASE"], location_id)
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 404
+    response = jsonify(result)
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @api.post("/api/report")

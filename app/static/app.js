@@ -14,6 +14,55 @@
   const toast = document.querySelector("#toast");
   let locations = [];
   let previewUrl = null;
+  let selectedFile = null;
+  let historyRequest = 0;
+  let summaryRequest = 0;
+  const historyPanel = document.querySelector("#report-history");
+  const historyList = document.querySelector("#history-list");
+  const historyStatus = document.querySelector("#history-status");
+
+  function formatTime(value) {
+    return new Date(value).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  }
+
+  async function loadHistory(silent = false) {
+    historyStatus.setAttribute("aria-live", silent ? "off" : "polite");
+    const location = locations.find((item) => item.id === select.value);
+    if (!location) return;
+    const requestId = ++historyRequest;
+    document.querySelector("#history-location").textContent = location.name;
+    historyPanel.setAttribute("aria-busy", "true");
+    document.querySelector("#history-rule").textContent = "Counts are rider reports and may change before you arrive.";
+    historyList.replaceChildren();
+    historyStatus.textContent = silent ? "Updating reports…" : "Loading recent reports…";
+    try {
+      const response = await fetch(`/api/reports/${encodeURIComponent(location.id)}/history`, { cache: "no-store" });
+      if (!response.ok) throw new Error("History unavailable");
+      const payload = await response.json();
+      if (requestId !== historyRequest) return;
+      document.querySelector("#history-rule").textContent = `Fresh means submitted within ${payload.freshness_minutes} minutes. Counts are rider reports and may change before you arrive.`;
+      historyStatus.textContent = payload.reports.length ? "Showing up to 10 reports, newest first" : "No reports yet. Share the first update for this station.";
+      payload.reports.forEach((report, index) => {
+        const item = document.createElement("li");
+        const heading = document.createElement("div");
+        const count = document.createElement("strong");
+        count.textContent = `${report.available_spaces} open positions reported`;
+        const badge = document.createElement("span");
+        badge.className = `report-badge ${report.status}`;
+        badge.textContent = `${index === 0 ? "Latest · " : ""}${report.fresh ? "Fresh" : "Outdated"}`;
+        heading.append(count, badge);
+        const time = document.createElement("time");
+        time.dateTime = report.reported_at;
+        time.textContent = `${formatTime(report.reported_at)} · ${ageLabel(report.age_minutes)}`;
+        item.append(heading, time);
+        historyList.append(item);
+      });
+    } catch (error) {
+      if (requestId === historyRequest) historyStatus.textContent = "Report history is unavailable. Use Refresh to try again.";
+    } finally {
+      if (requestId === historyRequest) historyPanel.setAttribute("aria-busy", "false");
+    }
+  }
 
   function notify(message) {
     toast.textContent = message;
@@ -29,6 +78,7 @@
 
   function setLocation(id) {
     select.value = id;
+    loadHistory();
     const location = locations.find((item) => item.id === id);
     if (location) {
       countInput.max = String(location.capacity);
@@ -70,6 +120,8 @@
       if (item.photo) {
         const photo = document.createElement("img");
         photo.src = item.photo;
+        photo.loading = "lazy";
+        photo.decoding = "async";
         photo.alt = item.photo_alt || `Reference photo of ${item.name}`;
         photoFrame.replaceChildren(photo);
       } else {
@@ -88,28 +140,37 @@
     if (minutes < 60) return `${minutes} min ago`;
     const hours = Math.floor(minutes / 60);
     if (hours < 24) return `${hours} hr ago`;
-    return `${Math.floor(hours / 24)} days ago`;
+    const days = Math.floor(hours / 24);
+    return `${days} ${days === 1 ? "day" : "days"} ago`;
   }
 
   async function loadReports() {
+    const requestId = ++summaryRequest;
     try {
-      const response = await fetch("/api/reports");
-      if (!response.ok) return;
+      const response = await fetch("/api/reports", { cache: "no-store" });
+      if (!response.ok) throw new Error("Reports unavailable");
       const reports = await response.json();
+      if (requestId !== summaryRequest) return;
       reports.forEach((report) => {
         const row = list.querySelector(`[data-id="${CSS.escape(report.location_id)}"]`);
         if (!row) return;
         const latest = row.querySelector(".rack-latest");
         if (report.available_spaces === null) {
-          latest.textContent = "Waiting for first rider report";
+          latest.textContent = "No reports yet · availability unknown";
           latest.className = "rack-latest";
           return;
         }
-        latest.textContent = `${report.available_spaces} free · ${ageLabel(report.age_minutes)}`;
+        latest.textContent = `${report.fresh ? "Fresh" : "Outdated"} · ${report.available_spaces} reported free · ${ageLabel(report.age_minutes)}`;
+        latest.title = `Submitted ${formatTime(report.reported_at)}. Freshness window: ${report.freshness_minutes} minutes.`;
         latest.className = `rack-latest ${report.fresh ? "fresh" : "stale"}`;
       });
     } catch (error) {
-      // Rack selection and reporting still work if the summary request is temporarily unavailable.
+      if (requestId !== summaryRequest) return;
+      list.querySelectorAll(".rack-latest").forEach((latest) => {
+        latest.textContent = "Updates unavailable · refresh to try again";
+        latest.className = "rack-latest";
+        latest.removeAttribute("title");
+      });
     }
   }
 
@@ -124,18 +185,38 @@
     }
   }
 
+  const photoError = document.querySelector("#photo-error");
+  function showPhotoError(message) {
+    selectedFile = null;
+    input.value = "";
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+    preview.removeAttribute("src");
+    previewWrap.hidden = true;
+    document.querySelector("#file-title").textContent = "Choose a rack photo";
+    document.querySelector("#file-help").textContent = "Browse photos or take a photo on your phone";
+    photoError.textContent = message;
+    photoError.hidden = false;
+    zone.setAttribute("aria-invalid", "true");
+    zone.focus();
+  }
+
   function acceptFile(file) {
     if (!file) return;
     const allowed = ["image/jpeg", "image/png", "image/webp"];
     if (!allowed.includes(file.type)) {
-      notify("Choose a JPG, PNG, or WEBP photo.");
+      showPhotoError("Choose a JPG, PNG, or WEBP photo.");
       return;
     }
     if (file.size > 10 * 1024 * 1024) {
-      notify("That photo is over the 10 MB limit.");
+      showPhotoError("That photo is over the 10 MB limit. Choose a smaller photo.");
       return;
     }
+    photoError.hidden = true;
+    photoError.textContent = "";
+    zone.removeAttribute("aria-invalid");
     if (previewUrl) URL.revokeObjectURL(previewUrl);
+    selectedFile = file;
     previewUrl = URL.createObjectURL(file);
     preview.src = previewUrl;
     document.querySelector("#preview-name").textContent = file.name;
@@ -146,12 +227,6 @@
   }
 
   zone.addEventListener("click", () => input.click());
-  zone.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      input.click();
-    }
-  });
   input.addEventListener("change", () => acceptFile(input.files[0]));
   ["dragenter", "dragover"].forEach((name) => zone.addEventListener(name, (event) => {
     event.preventDefault();
@@ -165,47 +240,80 @@
 
   document.querySelector("#remove-photo").addEventListener("click", () => {
     input.value = "";
+    selectedFile = null;
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl = null;
     preview.removeAttribute("src");
     previewWrap.hidden = true;
+    result.hidden = true;
+    photoError.hidden = true;
+    zone.removeAttribute("aria-invalid");
+    zone.focus();
     document.querySelector("#file-title").textContent = "Drop a rack photo here";
     document.querySelector("#file-help").innerHTML = 'or <span>browse files</span> from your device';
   });
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (!select.value || !input.files[0]) {
-      notify(!select.value ? "Choose a supported rack first." : "Add a rack photo to continue.");
+    if (!select.value || !selectedFile) {
+      if (!select.value) { notify("Choose a supported rack first."); select.focus(); }
+      else showPhotoError("Add a rack photo to continue.");
       return;
     }
+    form.setAttribute("aria-busy", "true");
     submit.disabled = true;
     submit.querySelector("span:first-child").textContent = "Checking the photo…";
     result.hidden = true;
     try {
-      const response = await fetch("/api/report", { method: "POST", body: new FormData(form) });
+      const reportData = new FormData(form);
+      reportData.set("photo", selectedFile);
+      const response = await fetch("/api/report", { method: "POST", body: reportData });
       const payload = await response.json();
       result.classList.toggle("error", !response.ok);
       if (!response.ok) {
-        result.innerHTML = "<h3>We couldn't make an estimate</h3><p></p>";
+        result.innerHTML = "<h3>We couldn't save your report</h3><p></p>";
         result.querySelector("p").textContent = payload.error || "Please try another photo.";
       } else {
-        const stamp = new Date(payload.analyzed_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+        const stamp = formatTime(payload.reported_at);
         result.innerHTML = `<h3><span class="result-number"></span> open positions reported</h3><p class="result-caption"></p>`;
         result.querySelector(".result-number").textContent = payload.available_spaces;
         result.querySelector(".result-caption").textContent = `${payload.location} · Shared ${stamp}. ${payload.message}`;
-        await loadReports();
+        await Promise.all([loadReports(), loadHistory()]);
       }
     } catch (error) {
       result.classList.add("error");
-      result.innerHTML = "<h3>Connection issue</h3><p>We couldn't reach the analysis service. Check your connection and try again.</p>";
+      result.innerHTML = "<h3>Connection issue</h3><p>We couldn't reach the reporting service. Check your connection and try again.</p>";
     } finally {
+      form.setAttribute("aria-busy", "false");
       result.hidden = false;
       submit.disabled = false;
       submit.querySelector("span:first-child").textContent = "Share this report";
-      result.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      result.focus({ preventScroll: true });
+      result.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
     }
   });
 
+  select.addEventListener("change", () => setLocation(select.value));
+  document.querySelector("#refresh-reports").addEventListener("click", () => {
+    loadReports();
+    loadHistory();
+  });
+  function refreshVisibleReports() {
+    if (!document.hidden && locations.length && document.querySelector("#auto-refresh").checked) {
+      loadReports();
+      loadHistory(true);
+    }
+  }
+  window.setInterval(refreshVisibleReports, 60000);
+  document.addEventListener("visibilitychange", refreshVisibleReports);
+  document.querySelectorAll(".nav-item").forEach((link) => {
+    link.addEventListener("click", () => {
+      document.querySelectorAll(".nav-item").forEach((item) => {
+        item.classList.toggle("active", item === link);
+        item.removeAttribute("aria-current");
+      });
+      link.setAttribute("aria-current", "location");
+    });
+  });
   loadLocations();
 })();

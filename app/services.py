@@ -1,3 +1,5 @@
+from contextlib import closing
+
 import json
 import os
 import sqlite3
@@ -22,7 +24,7 @@ def get_locations():
 
 def initialize_report_store(database):
     Path(database).parent.mkdir(parents=True, exist_ok=True)
-    with sqlite3.connect(database) as connection:
+    with closing(sqlite3.connect(database)) as connection, connection:
         connection.execute(
             """CREATE TABLE IF NOT EXISTS reports (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -38,7 +40,7 @@ def initialize_report_store(database):
 
 def initialize_user_store(database):
     Path(database).parent.mkdir(parents=True, exist_ok=True)
-    with sqlite3.connect(database) as connection:
+    with closing(sqlite3.connect(database)) as connection, connection:
         connection.execute(
             """CREATE TABLE IF NOT EXISTS users (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -53,7 +55,7 @@ def initialize_user_store(database):
 def create_user(database, email, display_name, password):
     password_hash = generate_password_hash(password)
     created_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    with sqlite3.connect(database) as connection:
+    with closing(sqlite3.connect(database)) as connection, connection:
         cursor = connection.execute(
             "INSERT INTO users(email, display_name, password_hash, created_at) VALUES (?, ?, ?, ?)",
             (email, display_name, password_hash, created_at),
@@ -62,7 +64,7 @@ def create_user(database, email, display_name, password):
 
 
 def get_user_by_email(database, email):
-    with sqlite3.connect(database) as connection:
+    with closing(sqlite3.connect(database)) as connection, connection:
         connection.row_factory = sqlite3.Row
         row = connection.execute(
             "SELECT id, email, display_name, password_hash FROM users WHERE email = ? COLLATE NOCASE",
@@ -77,7 +79,7 @@ def verify_password(password_hash, password):
 
 def get_latest_reports(database):
     locations = get_locations()
-    with sqlite3.connect(database) as connection:
+    with closing(sqlite3.connect(database)) as connection, connection:
         connection.row_factory = sqlite3.Row
         latest = {
             row["location_id"]: dict(row)
@@ -90,23 +92,40 @@ def get_latest_reports(database):
             )
         }
     now = datetime.now(timezone.utc)
-    results = []
-    for location in locations:
-        row = latest.get(location["id"])
-        age_minutes = None
-        fresh = False
-        if row:
-            reported = datetime.fromisoformat(row["reported_at"])
-            age_minutes = max(0, int((now - reported).total_seconds() // 60))
-            fresh = age_minutes <= int(location.get("freshness_minutes", 30))
-        results.append({
-            "location_id": location["id"],
-            "available_spaces": row["available_spaces"] if row else None,
-            "reported_at": row["reported_at"] if row else None,
-            "age_minutes": age_minutes,
-            "fresh": fresh,
-        })
-    return results
+    return [_report_details(latest.get(location["id"]), location, now) for location in locations]
+
+
+def _report_details(row, location, now):
+    threshold = int(location.get("freshness_minutes", 30))
+    seconds = max(0, (now - datetime.fromisoformat(row["reported_at"])).total_seconds()) if row else None
+    fresh = seconds is not None and seconds <= threshold * 60
+    return {
+        "location_id": location["id"],
+        "available_spaces": row["available_spaces"] if row else None,
+        "reported_at": row["reported_at"] if row else None,
+        "age_minutes": int(seconds // 60) if seconds is not None else None,
+        "fresh": fresh,
+        "freshness_minutes": threshold,
+        "status": "no_reports" if row is None else ("fresh" if fresh else "outdated"),
+    }
+
+
+def get_report_history(database, location_id):
+    location = next((item for item in get_locations() if item["id"] == location_id), None)
+    if location is None:
+        raise ValueError("Select one of the supported rack locations.")
+    with closing(sqlite3.connect(database)) as connection, connection:
+        connection.row_factory = sqlite3.Row
+        rows = connection.execute(
+            "SELECT available_spaces, reported_at FROM reports WHERE location_id = ? ORDER BY id DESC LIMIT 10",
+            (location_id,),
+        ).fetchall()
+    now = datetime.now(timezone.utc)
+    return {
+        "location_id": location_id,
+        "freshness_minutes": int(location.get("freshness_minutes", 30)),
+        "reports": [_report_details(dict(row), location, now) for row in rows],
+    }
 
 
 def submit_report(upload, location_id, available_spaces, database):
@@ -124,7 +143,7 @@ def submit_report(upload, location_id, available_spaces, database):
     frame, _raw = _read_and_check_image(upload)
     # The photo is only decoded in memory. The MVP stores the count and time, never the image.
     reported_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    with sqlite3.connect(database) as connection:
+    with closing(sqlite3.connect(database)) as connection, connection:
         connection.execute(
             "INSERT INTO reports(location_id, available_spaces, reported_at) VALUES (?, ?, ?)",
             (location_id, available, reported_at),
