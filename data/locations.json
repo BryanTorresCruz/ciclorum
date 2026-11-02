@@ -1,5 +1,5 @@
 [
-  {"id":"rack-north","name":"North Campus Rack","area":"Sample location","capacity":12,"freshness_minutes":30},
-  {"id":"rack-center","name":"Central Campus Rack","area":"Sample location","capacity":16,"freshness_minutes":30},
-  {"id":"rack-south","name":"South Campus Rack","area":"Sample location","capacity":10,"freshness_minutes":30}
+  {"id":"rack-north","name":"North Campus Rack","area":"Sample location","capacity":12,"capacity_status":"sample","photo":null,"photo_alt":null,"freshness_minutes":30},
+  {"id":"rack-center","name":"Central Campus Rack","area":"Sample location","capacity":16,"capacity_status":"sample","photo":null,"photo_alt":null,"freshness_minutes":30},
+  {"id":"rack-south","name":"South Campus Rack","area":"Sample location","capacity":10,"capacity_status":"sample","photo":null,"photo_alt":null,"freshness_minutes":30}
 ]

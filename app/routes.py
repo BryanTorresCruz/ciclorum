@@ -1,13 +1,115 @@
-from flask import Blueprint, current_app, jsonify, render_template, request
+import re
+import secrets
+import sqlite3
 
-from app.services import analyze_upload, get_locations, get_latest_reports, submit_report
+from flask import Blueprint, current_app, flash, jsonify, redirect, render_template, request, session, url_for
+
+from app.services import (
+    analyze_upload,
+    create_user,
+    get_locations,
+    get_latest_reports,
+    get_user_by_email,
+    submit_report,
+    verify_password,
+)
 
 api = Blueprint("api", __name__)
 
 
 @api.get("/")
 def home():
-    return render_template("index.html")
+    return render_template(
+        "index.html",
+        account_type=session.get("account_type", "guest"),
+        account_name=session.get("display_name", "Guest"),
+    )
+
+
+@api.get("/account")
+def account():
+    return render_template(
+        "account.html",
+        account_type=session.get("account_type"),
+        account_name=session.get("display_name"),
+        account_email=session.get("email"),
+    )
+
+
+def _normalized_email(value):
+    email = (value or "").strip().lower()
+    if len(email) > 254 or not re.fullmatch(r"[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)+", email):
+        return None
+    return email
+
+
+def _start_guest_session():
+    session.clear()
+    session["account_type"] = "guest"
+    session["display_name"] = "Guest"
+    session["guest_id"] = secrets.token_urlsafe(16)
+
+
+@api.post("/auth/register")
+def register():
+    display_name = " ".join((request.form.get("display_name") or "").split())
+    email = _normalized_email(request.form.get("email"))
+    password = request.form.get("password") or ""
+    confirmation = request.form.get("confirm_password") or ""
+
+    if len(display_name) < 2 or len(display_name) > 60:
+        flash("Enter a name between 2 and 60 characters.", "error")
+    elif not email:
+        flash("Enter a valid email address.", "error")
+    elif len(password) < 10 or len(password) > 128:
+        flash("Choose a password between 10 and 128 characters.", "error")
+    elif password != confirmation:
+        flash("The passwords don’t match. Try again.", "error")
+    else:
+        try:
+            user_id = create_user(current_app.config["REPORT_DATABASE"], email, display_name, password)
+        except sqlite3.IntegrityError:
+            flash("We couldn't create an account with those details. If you already registered, sign in instead.", "error")
+        else:
+            session.clear()
+            session["account_type"] = "student"
+            session["user_id"] = user_id
+            session["display_name"] = display_name
+            session["email"] = email
+            flash("Your account is ready. You’re signed in.", "success")
+            return redirect(url_for("api.home"))
+    return redirect(url_for("api.account"))
+
+
+@api.post("/auth/login")
+def login():
+    email = _normalized_email(request.form.get("email"))
+    password = request.form.get("password") or ""
+    user = get_user_by_email(current_app.config["REPORT_DATABASE"], email) if email else None
+    if not user or len(password) > 128 or not verify_password(user["password_hash"], password):
+        flash("Email or password wasn’t recognized.", "error")
+        return redirect(url_for("api.account"))
+
+    session.clear()
+    session["account_type"] = "student"
+    session["user_id"] = user["id"]
+    session["display_name"] = user["display_name"]
+    session["email"] = user["email"]
+    flash("You’re signed in.", "success")
+    return redirect(url_for("api.home"))
+
+
+@api.post("/auth/guest")
+def guest_login():
+    _start_guest_session()
+    flash("You’re using CicloRUM as a guest. No account is needed.", "success")
+    return redirect(url_for("api.home"))
+
+
+@api.post("/auth/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("api.home"))
 
 
 @api.get("/api/locations")

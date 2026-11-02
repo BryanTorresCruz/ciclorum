@@ -7,6 +7,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+from werkzeug.security import check_password_hash, generate_password_hash
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCATIONS_FILE = ROOT / "data" / "locations.json"
@@ -33,6 +34,45 @@ def initialize_report_store(database):
         connection.execute(
             "CREATE INDEX IF NOT EXISTS reports_location_time ON reports(location_id, reported_at DESC)"
         )
+
+
+def initialize_user_store(database):
+    Path(database).parent.mkdir(parents=True, exist_ok=True)
+    with sqlite3.connect(database) as connection:
+        connection.execute(
+            """CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                email TEXT NOT NULL COLLATE NOCASE UNIQUE,
+                display_name TEXT NOT NULL,
+                password_hash TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            )"""
+        )
+
+
+def create_user(database, email, display_name, password):
+    password_hash = generate_password_hash(password)
+    created_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    with sqlite3.connect(database) as connection:
+        cursor = connection.execute(
+            "INSERT INTO users(email, display_name, password_hash, created_at) VALUES (?, ?, ?, ?)",
+            (email, display_name, password_hash, created_at),
+        )
+        return cursor.lastrowid
+
+
+def get_user_by_email(database, email):
+    with sqlite3.connect(database) as connection:
+        connection.row_factory = sqlite3.Row
+        row = connection.execute(
+            "SELECT id, email, display_name, password_hash FROM users WHERE email = ? COLLATE NOCASE",
+            (email,),
+        ).fetchone()
+    return dict(row) if row else None
+
+
+def verify_password(password_hash, password):
+    return check_password_hash(password_hash, password)
 
 
 def get_latest_reports(database):

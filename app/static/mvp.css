@@ -8,3 +8,61 @@
 .rack-latest.fresh{color:#648c5d}
 .rack-latest.stale{color:#af865e}
 .location-row[aria-pressed="true"]{box-shadow:inset 0 0 0 1px #a9c89e}
+.station-photo{position:relative;display:flex;flex:none;width:76px;height:66px;align-items:center;justify-content:center;overflow:hidden;border-radius:7px;background:#e9f1e5}
+.station-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.station-photo.is-placeholder{flex-direction:column;gap:3px;background:linear-gradient(145deg,#eef4e9,#e0ecdf);color:#83996e}
+.station-photo-symbol{font-size:20px;line-height:1}
+.station-photo-caption{font-size:7px;color:#82917b;text-align:center}
+.station-meta{line-height:1.4}
+.map-pending{display:flex;align-items:center;gap:12px;height:auto;min-height:104px;padding:15px;background:#f0f5eb}
+.map-pending-icon{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:10px;background:#fff;color:#769359;font-size:22px}
+.map-pending-copy{display:grid;gap:3px;min-width:0}
+.map-pending-kicker{font-size:7px;letter-spacing:1.2px;font-weight:700;color:#91a18a}
+.map-pending-copy strong{font:700 12px Manrope,sans-serif;color:#49634c}
+.map-pending-copy small{max-width:220px;color:#89968a;font-size:8px;line-height:1.45}
+.map-pending-tag{margin-left:auto;align-self:flex-start;white-space:nowrap;border:1px solid #d8e4d0;border-radius:4px;padding:5px 6px;color:#829474;font-size:7px;font-weight:700;letter-spacing:.7px}
+@media(max-width:1050px){.station-photo{width:64px;height:60px}}
+@media(max-width:760px){.station-photo{width:76px;height:66px}.map-pending-copy small{max-width:230px}}
+body::before{content:"";position:fixed;z-index:2;right:-34px;bottom:-72px;width:min(31vw,430px);height:min(74vh,650px);background:url("/static/images/ciclorum-mascot.png") no-repeat center bottom/contain;opacity:.085;pointer-events:none}
+.app-shell{position:relative;z-index:1}
+@media(max-width:760px){body::before{right:-15vw;bottom:0;width:65vw;height:42vh;opacity:.075}}
+.account-link{display:flex;align-items:center;gap:8px;color:#6f7e74;text-decoration:none;font-size:10px;font-weight:700}
+.account-link:hover{color:var(--forest)}
+.account-link .avatar{display:grid;place-items:center;text-decoration:none}
+.account-link-label{max-width:125px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-shell{position:relative;z-index:3;width:min(980px,calc(100% - 40px));margin:0 auto;padding:0 0 44px}
+.account-header{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e9eeea}
+.account-header .brand{margin:0}
+.account-back{color:#718078;text-decoration:none;font-size:11px;font-weight:700}
+.account-back:hover{color:var(--forest)}
+.account-intro{padding:38px 0 25px}
+.account-intro h1{margin:10px 0 11px;color:var(--forest);font:800 clamp(34px,5vw,48px)/1.08 Manrope,sans-serif;letter-spacing:-2px}
+.account-intro h1 em{font-style:normal;color:#93ad56}
+.account-intro p{max-width:560px;color:#7e8a83;font-size:13px;line-height:1.65}
+.account-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.account-panel,.account-current{border:1px solid #e5ebe5;border-radius:12px;background:rgba(255,255,255,.96);padding:23px;box-shadow:var(--shadow)}
+.account-panel h2,.guest-panel h2,.account-current h2{margin:6px 0;color:var(--forest);font:700 20px Manrope,sans-serif;letter-spacing:-.5px}
+.account-panel>p,.guest-panel p,.account-current p{margin:0 0 18px;color:#89958d;font-size:10px;line-height:1.55}
+.account-form{display:grid;gap:7px}
+.account-form label{margin-top:7px;color:#607168;font-size:10px;font-weight:700}
+.account-form input{width:100%;height:40px;border:1px solid #e1e9e2;border-radius:7px;padding:0 11px;background:#fcfdfb;color:#43554b;font:500 12px "DM Sans",sans-serif;outline:none}
+.account-form input:focus{border-color:#95b58b;box-shadow:0 0 0 3px #e7f1e4}
+.password-hint{margin-top:-2px;color:#98a39b;font-size:9px}
+.account-primary-button,.account-secondary-button{min-height:40px;border:0;border-radius:7px;padding:0 14px;font:700 11px "DM Sans",sans-serif;cursor:pointer}
+.account-primary-button{display:flex;align-items:center;justify-content:space-between;margin-top:11px;background:var(--forest);color:#fff}
+.account-primary-button:hover{background:#205448}
+.account-primary-button span{font-size:16px}
+.account-secondary-button{background:#edf4e9;color:var(--forest);border:1px solid #dae7d5}
+.account-secondary-button:hover{background:#e2eedc}
+.guest-panel{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:14px;padding:18px 22px;border:1px solid #e4ebe1;border-radius:10px;background:#f4f8f0}
+.guest-panel h2{font-size:16px;margin:4px 0}
+.guest-panel p{max-width:520px;margin:0}
+.account-footnote{max-width:700px;margin:17px 2px 0;color:#8d9890;font-size:9px;line-height:1.6}
+.account-message{margin:0 0 14px;border-radius:7px;padding:11px 14px;font-size:11px}
+.account-message.success{background:#edf7ea;color:#466c43;border:1px solid #d7e8d2}
+.account-message.error{background:#fff3eb;color:#8b593b;border:1px solid #f0ddce}
+.account-current{display:flex;align-items:center;gap:14px}
+.account-current-icon{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:50%;background:#e8f1df;color:var(--forest);font:700 18px Manrope,sans-serif}
+.account-current>div:nth-child(2){flex:1}
+.account-current p{margin:0}
+@media(max-width:700px){.account-shell{width:min(calc(100% - 28px),540px)}.account-header{height:64px}.account-header .brand-mark{width:34px;height:34px}.account-header .brand strong{font-size:19px}.account-back{font-size:10px}.account-intro{padding:30px 0 20px}.account-grid{grid-template-columns:1fr;gap:10px}.account-panel{padding:19px}.guest-panel{align-items:flex-start;flex-direction:column;padding:17px}.account-current{align-items:flex-start;flex-wrap:wrap;padding:18px}.account-current form{width:100%}.account-current .account-secondary-button{width:100%}.account-link-label{max-width:88px}.top-actions{gap:10px}}

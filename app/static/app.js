@@ -21,13 +21,21 @@
     window.setTimeout(() => toast.classList.remove("show"), 2600);
   }
 
+  const initialToast = toast.textContent.trim();
+  if (initialToast) {
+    toast.classList.add("show");
+    window.setTimeout(() => toast.classList.remove("show"), 3200);
+  }
+
   function setLocation(id) {
     select.value = id;
     const location = locations.find((item) => item.id === id);
     if (location) {
       countInput.max = String(location.capacity);
       countInput.placeholder = `0–${location.capacity} open positions`;
-      capacityHint.textContent = `of ${location.capacity} positions`;
+      capacityHint.textContent = location.capacity_status === "confirmed"
+        ? `of ${location.capacity} positions`
+        : `of ${location.capacity} sample positions`;
       if (Number(countInput.value) > location.capacity) countInput.value = "";
     }
     document.querySelectorAll(".location-row").forEach((row) => {
@@ -38,7 +46,8 @@
 
   function renderLocations(items) {
     locations = items;
-    rackCount.textContent = `${String(items.length).padStart(2, "0")} SPOTS`;
+    rackCount.textContent = `${String(items.length).padStart(2, "0")} STATIONS`;
+    list.replaceChildren();
     select.innerHTML = "";
     items.forEach((item, index) => {
       const option = document.createElement("option");
@@ -51,9 +60,22 @@
       row.className = `location-row${index === 0 ? " selected" : ""}`;
       row.dataset.id = item.id;
       row.setAttribute("aria-pressed", String(index === 0));
-      row.innerHTML = `<span class="rack-icon" aria-hidden="true">⌁</span><span class="rack-info"><strong></strong><small></small><span class="rack-latest">Waiting for first rider report</span></span><span class="rack-arrow" aria-hidden="true">›</span>`;
+      row.innerHTML = `<span class="station-photo"></span><span class="rack-info"><strong></strong><small class="station-meta"></small><span class="rack-latest">Waiting for first rider report</span></span><span class="rack-arrow" aria-hidden="true">›</span>`;
       row.querySelector(".rack-info strong").textContent = item.name;
-      row.querySelector(".rack-info small").textContent = `${item.area}  ·  ${item.capacity} sample positions`;
+      const capacityLabel = item.capacity_status === "confirmed"
+        ? `${item.capacity} confirmed positions`
+        : `Sample capacity: ${item.capacity}`;
+      row.querySelector(".station-meta").textContent = `${item.area}  ·  ${capacityLabel}`;
+      const photoFrame = row.querySelector(".station-photo");
+      if (item.photo) {
+        const photo = document.createElement("img");
+        photo.src = item.photo;
+        photo.alt = item.photo_alt || `Reference photo of ${item.name}`;
+        photoFrame.replaceChildren(photo);
+      } else {
+        photoFrame.classList.add("is-placeholder");
+        photoFrame.innerHTML = `<span class="station-photo-symbol" aria-hidden="true">⌁</span><span class="station-photo-caption">Photo coming soon</span>`;
+      }
       row.addEventListener("click", () => setLocation(item.id));
       list.append(row);
     });

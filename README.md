@@ -6,7 +6,7 @@ CicloRUM lets a rider select a rack, submit a recent photo, and report how many 
 
 ## Project status
 
-The MVP includes a responsive web app, local SQLite report history, photo and count validation, freshness labels, and the dataset preparation workflow. The computer-vision endpoint remains optional: it supports a locally supplied OpenCV DNN model, but no campus-trained model or labeled dataset is included. The app never invents an AI count.
+The MVP includes a responsive web app, local SQLite report history, photo and count validation, freshness labels, student account sign-in, guest sessions, and the dataset preparation workflow. Passwords are stored as one-way hashes. The computer-vision endpoint remains optional: it supports a locally supplied OpenCV DNN model, but no campus-trained model or labeled dataset is included. The app never invents an AI count.
 
 ## Run locally
 
@@ -16,7 +16,11 @@ The MVP includes a responsive web app, local SQLite report history, photo and co
 4. Start the app with `python run.py`.
 5. Open `http://127.0.0.1:5000`.
 
-By default the app uses three clearly marked sample locations and sample capacities. Replace them with campus-approved rack names and measured capacities in `data/locations.json` before any campus pilot. Reports are stored on the machine running the app in `instance/ciclorum.sqlite`; this is a local pilot, not a multi-user hosted service. Do not commit identifiable images or model weights.
+## Accounts
+
+Students can register with a name, email, and password, then sign in from the account page. Passwords are stored as one-way hashes in the local SQLite database. Visitors can choose **Continue as guest**; guest sessions are temporary and do not create a saved account. The app currently does not verify student email addresses, recover forgotten passwords, or link reports to a specific account. It is a local prototype, not a production identity service. A random session signing key is kept in the ignored `instance/session.secret` file; deployments should set `CICLORUM_SECRET_KEY` and enable `CICLORUM_COOKIE_SECURE=true` when served over HTTPS.
+
+By default the app uses three clearly marked sample locations and sample capacities. The directory accepts optional station reference photos: put approved images in `app/static/stations/`, then set each location's `photo` to a URL such as `/static/stations/north-rack.webp` and add useful `photo_alt` text in `data/locations.json`. Set `capacity_status` to `confirmed` only after the rack has been surveyed; otherwise keep it `sample`. Replace placeholder locations with campus-approved names, locations, and measured capacities before any campus pilot. Reports are stored on the machine running the app in `instance/ciclorum.sqlite`; this is a local pilot, not a multi-user hosted service. Do not commit identifiable images or model weights.
 
 ## Computer vision setup
 
@@ -34,14 +38,14 @@ All team members review changes and share collection, testing, and final revisio
 
 ## Privacy and safety
 
-Use only campus-authorized rack photography. Crop to the rack; do not intentionally capture identifiable people or vehicles. Keep any dataset photos in approved restricted storage, and remove faces/plates or discard affected images before labeling. The MVP decodes an uploaded photo in memory and does not save it; it stores only rack ID, reported count, and server timestamp. Define permissions and a retention period before collecting photos for model training.
+Use only campus-authorized rack photography. Crop to the rack; do not intentionally capture identifiable people or vehicles. Keep any dataset photos in approved restricted storage, and remove faces/plates or discard affected images before labeling. The MVP decodes an uploaded report photo in memory and does not save it; it stores only rack ID, reported count, and server timestamp, without linking reports to accounts. Student account email and password hashes are stored in the local SQLite database. Guest sessions are temporary and are not stored as accounts. Define permissions and a retention period before collecting photos for model training.
 
 ## MVP limits
 
 - Counts are entered by the rider and are not verified by computer vision.
 - The bundled rack names/capacities are placeholders, not campus facts.
 - The latest report can be stale; the default freshness window is a prototype setting.
-- The SQLite database is local to the server. There are no user accounts, moderation, or cloud synchronization yet.
+- The SQLite database is local to the server; accounts do not synchronize across computers. Student email verification, password recovery, moderation, and cloud synchronization are not implemented. Guest access is temporary.
 
 ## License and third-party components
 

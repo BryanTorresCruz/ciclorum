@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#143d35">
+    <title>CicloRUM — Student sign in</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='mvp.css') }}">
+  </head>
+  <body>
+    <main class="account-shell">
+      <header class="account-header">
+        <a class="brand" href="{{ url_for('api.home') }}" aria-label="CicloRUM home">
+          <span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="11" cy="27" r="6"/><circle cx="30" cy="27" r="6"/><path d="m11 27 7-13 7 13H11l7-9h7l5 9M15 10h5"/></svg></span>
+          <span><strong>ciclo<span>rum</span></strong><small>UPR MAYAGÜEZ</small></span>
+        </a>
+        <a class="account-back" href="{{ url_for('api.home') }}">← Back to rack finder</a>
+      </header>
+
+      <section class="account-intro">
+        <div class="section-kicker">CICLORUM COMMUNITY</div>
+        <h1>Your ride starts<br><em>with a sign in.</em></h1>
+        <p>Save a student profile for your campus visits, or use CicloRUM as a guest without creating an account.</p>
+      </section>
+
+      {% for category, message in get_flashed_messages(with_categories=true) %}
+        <div class="account-message {{ category }}" role="status">{{ message }}</div>
+      {% endfor %}
+
+      {% if account_type == 'student' %}
+        <section class="account-current">
+          <div class="account-current-icon">{{ account_name[:1]|upper }}</div>
+          <div><div class="section-kicker">SIGNED IN</div><h2>Welcome, {{ account_name }}.</h2><p>{{ account_email }}</p></div>
+          <form method="post" action="{{ url_for('api.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="account-secondary-button" type="submit">Sign out</button></form>
+        </section>
+      {% else %}
+        <section class="account-grid" aria-label="Sign in or create an account">
+          <article class="account-panel">
+            <div class="section-kicker">ALREADY A MEMBER?</div>
+            <h2>Sign in</h2>
+            <p>Use the email and password for your student account.</p>
+            <form method="post" action="{{ url_for('api.login') }}" class="account-form" autocomplete="on">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <label for="login-email">Email address</label>
+              <input id="login-email" name="email" type="email" maxlength="254" autocomplete="email" required>
+              <label for="login-password">Password</label>
+              <input id="login-password" name="password" type="password" maxlength="128" autocomplete="current-password" required>
+              <button class="account-primary-button" type="submit">Sign in <span>→</span></button>
+            </form>
+          </article>
+
+          <article class="account-panel account-register-panel">
+            <div class="section-kicker">NEW TO CICLORUM?</div>
+            <h2>Create a student account</h2>
+            <p>Make a local profile to use when you visit the app. Campus email addresses aren’t verified in this prototype.</p>
+            <form method="post" action="{{ url_for('api.register') }}" class="account-form" autocomplete="on">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <label for="register-name">Name</label>
+              <input id="register-name" name="display_name" type="text" minlength="2" maxlength="60" autocomplete="name" required>
+              <label for="register-email">Email address</label>
+              <input id="register-email" name="email" type="email" maxlength="254" autocomplete="email" required>
+              <label for="register-password">Create a password</label>
+              <input id="register-password" name="password" type="password" minlength="10" maxlength="128" autocomplete="new-password" required>
+              <small class="password-hint">Use at least 10 characters.</small>
+              <label for="confirm-password">Confirm password</label>
+              <input id="confirm-password" name="confirm_password" type="password" minlength="10" maxlength="128" autocomplete="new-password" required>
+              <button class="account-primary-button" type="submit">Create account <span>→</span></button>
+            </form>
+          </article>
+        </section>
+
+        <section class="guest-panel">
+          <div><div class="section-kicker">NO ACCOUNT NEEDED</div><h2>Just visiting?</h2><p>Continue with a temporary guest session. No guest password or profile is saved.</p></div>
+          <form method="post" action="{{ url_for('api.guest_login') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="account-secondary-button" type="submit">Continue as guest</button></form>
+        </section>
+      {% endif %}
+
+      <p class="account-footnote">This prototype stores account email and password hashes on the computer running CicloRUM. Student email verification and password recovery are not set up yet, and rack reports aren’t linked to student accounts.</p>
+    </main>
+  </body>
+</html>
