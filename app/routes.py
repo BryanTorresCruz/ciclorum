@@ -2,7 +2,7 @@ import re
 import secrets
 import sqlite3
 
-from flask import Blueprint, current_app, flash, jsonify, redirect, render_template, request, session, url_for
+from flask import Blueprint, Response, current_app, flash, jsonify, redirect, render_template, request, session, url_for
 
 from app.services import (
     analyze_upload,
@@ -10,6 +10,7 @@ from app.services import (
     get_locations,
     get_latest_reports,
     get_report_history,
+    get_latest_report_photo,
     get_user_by_email,
     submit_report,
     verify_password,
@@ -136,6 +137,20 @@ def report_history(location_id):
     return response
 
 
+@api.get("/api/reports/<location_id>/photo")
+def latest_report_photo(location_id):
+    report_id = request.args.get("report_id", type=int)
+    photo = get_latest_report_photo(current_app.config["REPORT_DATABASE"], location_id, report_id)
+    if photo is None:
+        response = jsonify({"error": "This preview is no longer available. Refresh the reports to see the latest photo."})
+        response.status_code = 404
+    else:
+        response = Response(photo, mimetype="image/jpeg")
+    response.headers["Cache-Control"] = "private, no-store, max-age=0"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
 @api.post("/api/report")
 def report():
     location_id = request.form.get("location_id", "")
@@ -162,7 +177,7 @@ def analyze():
         return jsonify({"error": "Upload an image file such as JPG, PNG, or WEBP."}), 415
 
     try:
-        result = analyze_upload(image, location_id)
+        result = analyze_upload(image, location_id, request.form.get("scan_mode", "detailed"))
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
     except RuntimeError as exc:

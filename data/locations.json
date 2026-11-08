@@ -1,5 +1,32 @@
 [
-  {"id":"rack-north","name":"North Campus Rack","area":"Sample location","capacity":12,"capacity_status":"sample","photo":null,"photo_alt":null,"freshness_minutes":30},
-  {"id":"rack-center","name":"Central Campus Rack","area":"Sample location","capacity":16,"capacity_status":"sample","photo":null,"photo_alt":null,"freshness_minutes":30},
-  {"id":"rack-south","name":"South Campus Rack","area":"Sample location","capacity":10,"capacity_status":"sample","photo":null,"photo_alt":null,"freshness_minutes":30}
+  {
+    "id": "test-rack-1",
+    "name": "Test Rack #1",
+    "area": "Fictional rack for photo testing",
+    "capacity": 8,
+    "capacity_status": "sample",
+    "photo": null,
+    "photo_alt": null,
+    "freshness_minutes": 30
+  },
+  {
+    "id": "test-rack-2",
+    "name": "Test Rack #2",
+    "area": "Fictional rack for photo testing",
+    "capacity": 16,
+    "capacity_status": "sample",
+    "photo": null,
+    "photo_alt": null,
+    "freshness_minutes": 30
+  },
+  {
+    "id": "test-rack-3",
+    "name": "Test Rack #3",
+    "area": "Fictional rack for photo testing",
+    "capacity": 9,
+    "capacity_status": "sample",
+    "photo": null,
+    "photo_alt": null,
+    "freshness_minutes": 30
+  }
 ]
