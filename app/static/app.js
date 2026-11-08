@@ -15,6 +15,7 @@
   let locations = [];
   let previewUrl = null;
   let selectedFile = null;
+  let manualPick = false;
   let historyRequest = 0;
   let summaryRequest = 0;
   const historyPanel = document.querySelector("#report-history");
@@ -128,7 +129,7 @@
         photoFrame.classList.add("is-placeholder");
         photoFrame.innerHTML = `<span class="station-photo-symbol" aria-hidden="true">⌁</span><span class="station-photo-caption">Photo coming soon</span>`;
       }
-      row.addEventListener("click", () => setLocation(item.id));
+      row.addEventListener("click", () => { manualPick = true; setLocation(item.id); });
       list.append(row);
     });
     setLocation(items[0]?.id || "");
@@ -185,6 +186,36 @@
     }
   }
 
+  // Suggest the rack from the phone's location. The user's own choice always wins,
+  // and the coordinates are only used for this lookup (they are never stored).
+  function suggestRack() {
+    if (manualPick || !navigator.geolocation || !locations.length) return;
+    navigator.geolocation.getCurrentPosition(async (position) => {
+      try {
+        const body = new FormData();
+        body.set("lat", position.coords.latitude);
+        body.set("lon", position.coords.longitude);
+        body.set("accuracy", position.coords.accuracy);
+        const csrf = form.querySelector('input[name="csrf_token"]');
+        if (csrf) body.set("csrf_token", csrf.value);
+        const response = await fetch("/api/match-rack", { method: "POST", body });
+        if (!response.ok || manualPick) return;
+        const match = await response.json();
+        const names = match.candidates.map((item) => item.name).join(" or ");
+        if (match.status === "matched") {
+          setLocation(match.candidates[0].location_id);
+          notify(`Rack detected: ${match.candidates[0].name}`);
+        } else if (match.status === "ambiguous") {
+          notify(`Several racks are close. Please choose yours: ${names}.`);
+        } else {
+          notify("We couldn't tell which rack you're at. Please choose it from the list.");
+        }
+      } catch (error) {
+        /* Silent: choosing the rack by hand still works. */
+      }
+    }, () => {}, { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 });
+  }
+
   const photoError = document.querySelector("#photo-error");
   function showPhotoError(message) {
     selectedFile = null;
@@ -224,6 +255,7 @@
     document.querySelector("#file-help").innerHTML = "Your rack photo is selected";
     previewWrap.hidden = false;
     result.hidden = true;
+    suggestRack();
   }
 
   zone.addEventListener("click", () => input.click());
@@ -249,6 +281,7 @@
     photoError.hidden = true;
     zone.removeAttribute("aria-invalid");
     zone.focus();
+    manualPick = false;
     document.querySelector("#file-title").textContent = "Drop a rack photo here";
     document.querySelector("#file-help").innerHTML = 'or <span>browse files</span> from your device';
   });
@@ -293,7 +326,7 @@
     }
   });
 
-  select.addEventListener("change", () => setLocation(select.value));
+  select.addEventListener("change", () => { manualPick = true; setLocation(select.value); });
   document.querySelector("#refresh-reports").addEventListener("click", () => {
     loadReports();
     loadHistory();

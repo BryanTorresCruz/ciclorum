@@ -4,6 +4,7 @@ import sqlite3
 
 from flask import Blueprint, current_app, flash, jsonify, redirect, render_template, request, session, url_for
 
+from app.rack_matching import match_rack, racks_from_locations
 from app.services import (
     analyze_upload,
     create_user,
@@ -116,6 +117,35 @@ def logout():
 @api.get("/api/locations")
 def locations():
     return jsonify(get_locations())
+
+
+@api.post("/api/match-rack")
+def match_rack_for_position():
+    try:
+        lat = float(request.form["lat"])
+        lon = float(request.form["lon"])
+        accuracy = float(request.form["accuracy"]) if request.form.get("accuracy") else None
+    except (KeyError, ValueError):
+        return jsonify({"error": "Send lat and lon (and optionally accuracy) as numbers."}), 400
+    try:
+        result = match_rack(lat, lon, racks_from_locations(get_locations()), accuracy_m=accuracy)
+    except ValueError as exc:
+        return jsonify({"error": str(exc)}), 400
+    response = jsonify({
+        "status": result.status,
+        "reason": result.reason,
+        "candidates": [
+            {
+                "location_id": c.rack.id,
+                "name": c.rack.name,
+                "area": c.rack.area,
+                "distance_m": round(c.distance_m),
+            }
+            for c in result.candidates
+        ],
+    })
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @api.get("/api/reports")
