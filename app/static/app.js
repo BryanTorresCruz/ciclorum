@@ -22,6 +22,132 @@
   const historyList = document.querySelector("#history-list");
   const historyStatus = document.querySelector("#history-status");
 
+  const countButton = document.querySelector("#count-bicycles");
+  const yoloStatus = document.querySelector("#yolo-status");
+  const availabilityCard = document.querySelector("#scan-availability");
+  let availabilityEstimate = null;
+  let adoptedEstimateValue = null;
+  let lastSelectedLocationId = null;
+  document.querySelector("#use-availability-estimate").addEventListener("click", () => {
+    if (!availabilityEstimate || availabilityEstimate.location_id !== select.value) return;
+    countInput.value = availabilityEstimate.estimated_available_spaces;
+    adoptedEstimateValue = countInput.value;
+    countInput.focus();
+    notify("Estimate added. Check the free spaces before sharing your report.");
+  });
+  countInput.addEventListener("input", () => { adoptedEstimateValue = null; });
+  let analysisController = null;
+  let analysisRequest = 0;
+
+  function resetBicycleCount() {
+    if (adoptedEstimateValue !== null && countInput.value === adoptedEstimateValue) countInput.value = "";
+    adoptedEstimateValue = null;
+    availabilityCard.hidden = true;
+    availabilityEstimate = null;
+    document.querySelector("#detection-overlay").replaceChildren();
+    ++analysisRequest;
+    analysisController?.abort();
+    countButton.disabled = !selectedFile;
+    yoloStatus.textContent = "Choose a photo to count bicycles.";
+  }
+
+  async function countBicycles() {
+    if (!selectedFile || !select.value) return;
+    resetBicycleCount();
+    const requestId = analysisRequest;
+    const controller = new AbortController();
+    analysisController = controller;
+    const timeout = window.setTimeout(() => controller.abort(), 75000);
+    countButton.disabled = true;
+    yoloStatus.textContent = document.querySelector("#scan-mode").value === "detailed" ? "Checking the full photo, mirrored view, and close views… This can take several seconds." : "YOLO is counting visible bicycles…";
+    try {
+      const data = new FormData();
+      data.set("photo", selectedFile);
+      data.set("location_id", select.value);
+      data.set("scan_mode", document.querySelector("#scan-mode").value);
+      data.set("csrf_token", form.querySelector('[name="csrf_token"]').value);
+      const response = await fetch("/api/analyze", { method: "POST", body: data, signal: controller.signal });
+      const payload = await response.json();
+      if (requestId !== analysisRequest) return;
+      if (!response.ok) throw new Error(payload.error || "Counting is unavailable. Try again or submit your own report.");
+      availabilityEstimate = payload;
+      document.querySelector("#availability-rack").textContent = `${payload.location} · ${payload.capacity_status === "confirmed" ? "confirmed capacity" : "example capacity for testing"}`;
+      document.querySelector("#availability-free").textContent = payload.estimated_available_spaces;
+      document.querySelector("#availability-total").textContent = ` / ${payload.rack_capacity} spaces estimated free`;
+      document.querySelector("#availability-full-percent").textContent = `${payload.estimated_full_percent}% full (estimated)`;
+      document.querySelector("#availability-free-percent").textContent = `· ${payload.estimated_free_percent}% free`;
+      document.querySelector("#availability-meter").value = payload.estimated_full_percent;
+      document.querySelector("#availability-formula").textContent = `${payload.rack_capacity} total spaces − ${payload.detected_occupied_spaces} detected vehicles = ${payload.estimated_available_spaces} estimated free spaces${payload.over_capacity ? " (limited to zero)" : ""}.`;
+      document.querySelector("#availability-caution").textContent = payload.availability_warning;
+      availabilityCard.hidden = false;
+      const overlay = document.querySelector("#detection-overlay");
+      let bicycleLabel = 0;
+      let scooterLabel = 0;
+      (payload.detections || []).forEach((box, index) => {
+        const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        Object.entries({x:box.x*1000, y:box.y*1000, width:box.width*1000, height:box.height*1000}).forEach(([key,value]) => rect.setAttribute(key,value));
+        const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        label.setAttribute("x", box.x*1000 + 8);
+        label.setAttribute("y", Math.max(28, box.y*1000 + 32));
+        label.textContent = box.kind === "scooter" ? `S${++scooterLabel}` : String(++bicycleLabel);
+        overlay.append(rect,label);
+      });
+      yoloStatus.textContent = `AI estimate: YOLO detected ${payload.detected_bicycles} ${payload.detected_bicycles === 1 ? "bicycle" : "bicycles"} in the photo (${payload.processing_seconds}s). ${payload.estimated_available_spaces} of ${payload.rack_capacity} spaces estimated free at ${payload.location}, ${payload.estimated_full_percent}% full. ${payload.scan_info?.view_disagreement || payload.scan_info?.overlap_ambiguity ? "Different views gave conflicting or overlapping detections. Check the numbered boxes carefully. " : ""}${payload.detected_scooters === null ? "Electric scooter counting is unavailable with this model. " : `${payload.detected_scooters} scooters detected. `}${payload.warning}`;
+    } catch (error) {
+      if (requestId === analysisRequest) yoloStatus.textContent = error.name === "AbortError" ? "Counting took too long. Try again or submit a rider report." : error.message;
+    } finally {
+      window.clearTimeout(timeout);
+      if (requestId === analysisRequest) countButton.disabled = !selectedFile;
+    }
+  }
+  countButton.addEventListener("click", countBicycles);
+  document.querySelector("#scan-mode").addEventListener("change", countBicycles);
+
+  const photoButton = document.querySelector("#view-latest-photo");
+  const photoView = document.querySelector("#latest-photo-view");
+  const latestPhoto = document.querySelector("#latest-report-photo");
+  const latestPhotoStatus = document.querySelector("#latest-photo-status");
+  let latestPhotoInfo = null;
+  let latestPhotoUrl = null;
+  let photoRequest = 0;
+
+  function closeLatestPhoto() {
+    ++photoRequest;
+    if (latestPhotoUrl) URL.revokeObjectURL(latestPhotoUrl);
+    latestPhotoUrl = null;
+    latestPhoto.removeAttribute("src");
+    photoView.hidden = true;
+    photoButton.setAttribute("aria-expanded", "false");
+    photoButton.textContent = "View latest blurred photo";
+  }
+
+  photoButton.addEventListener("click", async () => {
+    if (!photoView.hidden) { closeLatestPhoto(); return; }
+    if (!latestPhotoInfo) return;
+    const info = latestPhotoInfo;
+    const requestId = ++photoRequest;
+    photoButton.disabled = true;
+    latestPhotoStatus.textContent = "Loading blurred preview…";
+    try {
+      const response = await fetch(`/api/reports/${encodeURIComponent(info.locationId)}/photo?report_id=${info.reportId}`, { cache: "no-store" });
+      if (!response.ok || !response.headers.get("Content-Type")?.startsWith("image/jpeg")) throw new Error("Preview unavailable");
+      const blob = await response.blob();
+      if (requestId !== photoRequest) return;
+      latestPhotoUrl = URL.createObjectURL(blob);
+      latestPhoto.src = latestPhotoUrl;
+      latestPhoto.alt = `Subtly blurred latest report photo for ${info.name}`;
+      document.querySelector("#latest-photo-caption").textContent = `Submitted ${formatTime(info.reportedAt)} · blurred preview only. Availability may have changed.`;
+      photoView.hidden = false;
+      photoButton.setAttribute("aria-expanded", "true");
+      photoButton.textContent = "Hide blurred photo";
+      latestPhotoStatus.textContent = "Only the blurred copy is available. The original was not saved.";
+    } catch (error) {
+      if (requestId === photoRequest) latestPhotoStatus.textContent = "Photo unavailable. Refresh reports and try again.";
+    } finally {
+      if (requestId === photoRequest) photoButton.disabled = false;
+    }
+  });
+
   function formatTime(value) {
     return new Date(value).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
   }
@@ -31,6 +157,12 @@
     const location = locations.find((item) => item.id === select.value);
     if (!location) return;
     const requestId = ++historyRequest;
+    if (latestPhotoInfo?.locationId !== location.id) {
+      closeLatestPhoto();
+      latestPhotoInfo = null;
+    }
+    photoButton.disabled = true;
+    latestPhotoStatus.setAttribute("aria-live", silent ? "off" : "polite");
     document.querySelector("#history-location").textContent = location.name;
     historyPanel.setAttribute("aria-busy", "true");
     document.querySelector("#history-rule").textContent = "Counts are rider reports and may change before you arrive.";
@@ -41,6 +173,10 @@
       if (!response.ok) throw new Error("History unavailable");
       const payload = await response.json();
       if (requestId !== historyRequest) return;
+      if (latestPhotoInfo?.reportId !== payload.photo_report_id) closeLatestPhoto();
+      latestPhotoInfo = payload.photo_report_id ? {locationId: location.id, name: location.name, reportId: payload.photo_report_id, reportedAt: payload.reports[0].reported_at} : null;
+      photoButton.disabled = !latestPhotoInfo;
+      latestPhotoStatus.textContent = latestPhotoInfo ? "View a subtly blurred copy of the latest report photo. Subtle blur keeps the scene visible; people and sensitive details may still be recognizable." : "No photo available for the latest report. New uploads will include a blurred preview.";
       document.querySelector("#history-rule").textContent = `Fresh means submitted within ${payload.freshness_minutes} minutes. Counts are rider reports and may change before you arrive.`;
       historyStatus.textContent = payload.reports.length ? "Showing up to 10 reports, newest first" : "No reports yet. Share the first update for this station.";
       payload.reports.forEach((report, index) => {
@@ -59,7 +195,12 @@
         historyList.append(item);
       });
     } catch (error) {
-      if (requestId === historyRequest) historyStatus.textContent = "Report history is unavailable. Use Refresh to try again.";
+      if (requestId === historyRequest) {
+        historyStatus.textContent = "Report history is unavailable. Use Refresh to try again.";
+        closeLatestPhoto();
+        latestPhotoInfo = null;
+        latestPhotoStatus.textContent = "Photo information unavailable. Refresh to try again.";
+      }
     } finally {
       if (requestId === historyRequest) historyPanel.setAttribute("aria-busy", "false");
     }
@@ -78,8 +219,14 @@
   }
 
   function setLocation(id) {
+    if (id !== lastSelectedLocationId) {
+      countInput.value = "";
+      result.hidden = true;
+      lastSelectedLocationId = id;
+    }
     select.value = id;
     loadHistory();
+    if (selectedFile) countBicycles();
     const location = locations.find((item) => item.id === id);
     if (location) {
       countInput.max = String(location.capacity);
@@ -103,7 +250,7 @@
     items.forEach((item, index) => {
       const option = document.createElement("option");
       option.value = item.id;
-      option.textContent = `${item.name} · ${item.area}`;
+      option.textContent = `${item.name} · ${item.capacity} spaces · ${item.area}`;
       select.append(option);
 
       const row = document.createElement("button");
@@ -219,6 +366,7 @@
   const photoError = document.querySelector("#photo-error");
   function showPhotoError(message) {
     selectedFile = null;
+    resetBicycleCount();
     input.value = "";
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl = null;
@@ -256,6 +404,7 @@
     previewWrap.hidden = false;
     result.hidden = true;
     suggestRack();
+    countBicycles();
   }
 
   zone.addEventListener("click", () => input.click());
@@ -273,6 +422,7 @@
   document.querySelector("#remove-photo").addEventListener("click", () => {
     input.value = "";
     selectedFile = null;
+    resetBicycleCount();
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl = null;
     preview.removeAttribute("src");

@@ -1,4 +1,6 @@
 from contextlib import closing
+from functools import lru_cache
+from threading import Lock
 
 import json
 import os
@@ -36,6 +38,9 @@ def initialize_report_store(database):
         connection.execute(
             "CREATE INDEX IF NOT EXISTS reports_location_time ON reports(location_id, reported_at DESC)"
         )
+        columns = {row[1] for row in connection.execute("PRAGMA table_info(reports)")}
+        if "blurred_photo" not in columns:
+            connection.execute("ALTER TABLE reports ADD COLUMN blurred_photo BLOB")
 
 
 def initialize_user_store(database):
@@ -117,7 +122,7 @@ def get_report_history(database, location_id):
     with closing(sqlite3.connect(database)) as connection, connection:
         connection.row_factory = sqlite3.Row
         rows = connection.execute(
-            "SELECT available_spaces, reported_at FROM reports WHERE location_id = ? ORDER BY id DESC LIMIT 10",
+            "SELECT id, available_spaces, reported_at, blurred_photo IS NOT NULL AS has_photo FROM reports WHERE location_id = ? ORDER BY id DESC LIMIT 10",
             (location_id,),
         ).fetchall()
     now = datetime.now(timezone.utc)
@@ -125,7 +130,32 @@ def get_report_history(database, location_id):
         "location_id": location_id,
         "freshness_minutes": int(location.get("freshness_minutes", 30)),
         "reports": [_report_details(dict(row), location, now) for row in rows],
+        "photo_report_id": rows[0]["id"] if rows and rows[0]["has_photo"] else None,
     }
+
+
+def blur_report_photo(frame):
+    """Create a subtly blurred, metadata-free preview, not an anonymized image."""
+    height, width = frame.shape[:2]
+    scale = min(1, 960 / max(height, width))
+    size = (max(1, round(width * scale)), max(1, round(height * scale)))
+    preview = cv2.resize(frame, size, interpolation=cv2.INTER_AREA)
+    obscured = cv2.GaussianBlur(preview, (0, 0), sigmaX=1.8, sigmaY=1.8)
+    success, encoded = cv2.imencode(".jpg", obscured, [cv2.IMWRITE_JPEG_QUALITY, 85])
+    if not success:
+        raise ValueError("The private preview could not be created. Please try another photo.")
+    return encoded.tobytes()
+
+
+def get_latest_report_photo(database, location_id, report_id):
+    with closing(sqlite3.connect(database)) as connection, connection:
+        row = connection.execute(
+            "SELECT id, blurred_photo FROM reports WHERE location_id = ? ORDER BY id DESC LIMIT 1",
+            (location_id,),
+        ).fetchone()
+    if row is None or row[0] != report_id or row[1] is None:
+        return None
+    return row[1]
 
 
 def submit_report(upload, location_id, available_spaces, database):
@@ -141,12 +171,14 @@ def submit_report(upload, location_id, available_spaces, database):
         raise ValueError(f"Enter a number from 0 to {capacity} for this sample rack.")
 
     frame, _raw = _read_and_check_image(upload)
-    # The photo is only decoded in memory. The MVP stores the count and time, never the image.
+    # Process the original only in memory. Persist only the obscured derivative.
+    blurred_photo = blur_report_photo(frame)
     reported_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     with closing(sqlite3.connect(database)) as connection, connection:
+        connection.execute("UPDATE reports SET blurred_photo = NULL WHERE location_id = ? AND blurred_photo IS NOT NULL", (location_id,))
         connection.execute(
-            "INSERT INTO reports(location_id, available_spaces, reported_at) VALUES (?, ?, ?)",
-            (location_id, available, reported_at),
+            "INSERT INTO reports(location_id, available_spaces, reported_at, blurred_photo) VALUES (?, ?, ?, ?)",
+            (location_id, available, reported_at, blurred_photo),
         )
     return {
         "location_id": location_id,
@@ -160,16 +192,33 @@ def submit_report(upload, location_id, available_spaces, database):
     }
 
 
+_INFERENCE_LOCK = Lock()
+
+
 def _model_paths():
-    config = os.getenv("CICLORUM_MODEL_CONFIG")
-    weights = os.getenv("CICLORUM_MODEL_WEIGHTS")
-    names = os.getenv("CICLORUM_MODEL_NAMES")
-    if not config or not weights or not Path(config).is_file() or not Path(weights).is_file():
-        raise RuntimeError(
-            "The campus vision model is not configured yet. No availability estimate was created. "
-            "Set CICLORUM_MODEL_CONFIG and CICLORUM_MODEL_WEIGHTS after training and validating the model."
-        )
-    return config, weights, names
+    model = Path(os.getenv("CICLORUM_YOLO_MODEL", str(ROOT / "data" / "model-artifacts" / "yolo26x.pt")))
+    if not model.is_file():
+        raise RuntimeError("Bicycle counting is unavailable. The local YOLO model is not installed. You can still submit a rider report.")
+    return (str(model),)
+
+
+@lru_cache(maxsize=1)
+def _load_bicycle_detector(model_path):
+    # Disable network access/telemetry and automatic dependency downloads before import.
+    os.environ["YOLO_OFFLINE"] = "true"
+    os.environ["YOLO_AUTOINSTALL"] = "false"
+    os.environ.setdefault("YOLO_CONFIG_DIR", str(ROOT / "instance" / "ultralytics"))
+    try:
+        from ultralytics import YOLO, settings
+    except ImportError as exc:
+        raise RuntimeError("The bicycle detector needs its dependencies installed. You can still submit a rider report.") from exc
+    settings.update({"sync": False})
+    model = YOLO(model_path, task="detect")
+    from app.vision import bicycle_class_ids
+    bicycle_ids = bicycle_class_ids(model.names)
+    if not bicycle_ids:
+        raise RuntimeError("The configured model has no bicycle class.")
+    return model, bicycle_ids
 
 
 def _read_and_check_image(upload):
@@ -196,52 +245,73 @@ def _read_and_check_image(upload):
     return frame, raw
 
 
-def analyze_upload(upload, location_id):
+def estimate_rack_availability(location, bicycles, scooters=None):
+    """Prototype assumption: each detected bike/supported scooter uses one space."""
+    capacity = int(location["capacity"])
+    if capacity <= 0:
+        raise ValueError("This rack needs a positive capacity before estimating availability.")
+    occupied = bicycles + (scooters if scooters is not None else 0)
+    full_percent = round(min(capacity, occupied) / capacity * 100, 1)
+    notes = ["Assumes one detected vehicle uses one space. Review the photo before sharing."]
+    if occupied == 0:
+        notes.append("No vehicles were detected; this does not confirm the rack is empty.")
+    if occupied > capacity:
+        notes.append("Detections exceed capacity. Check the rack selection and numbered boxes.")
+    if scooters is None:
+        notes.append("Scooters are not included because this model cannot count them.")
+    return {
+        "rack_capacity": capacity,
+        "capacity_status": location.get("capacity_status", "sample"),
+        "detected_occupied_spaces": occupied,
+        "estimated_available_spaces": max(0, capacity - occupied),
+        "estimated_full_percent": full_percent,
+        "estimated_free_percent": round(100 - full_percent, 1),
+        "over_capacity": occupied > capacity,
+        "availability_warning": " ".join(notes),
+    }
+
+
+def analyze_upload(upload, location_id, scan_mode="detailed"):
+    if scan_mode not in {"standard", "detailed"}:
+        raise ValueError("Choose Standard or Detailed scanning.")
     location = next((item for item in get_locations() if item["id"] == location_id), None)
     if location is None:
         raise ValueError("Select one of the supported rack locations.")
     frame, _raw = _read_and_check_image(upload)
-    height, width = frame.shape[:2]
-    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-    blur_score = float(cv2.Laplacian(gray, cv2.CV_64F).var())
-    brightness = float(gray.mean())
-
-    config, weights, names_path = _model_paths()
     started = time.perf_counter()
-    net = cv2.dnn.readNetFromDarknet(config, weights)
-    names = []
-    if names_path and Path(names_path).is_file():
-        names = Path(names_path).read_text(encoding="utf-8").splitlines()
-    labels = {index: name.strip().lower() for index, name in enumerate(names)}
-    output_layers = net.getUnconnectedOutLayersNames()
-    blob = cv2.dnn.blobFromImage(frame, 1 / 255.0, (416, 416), swapRB=True, crop=False)
-    net.setInput(blob)
-    outputs = net.forward(output_layers)
-    threshold = float(os.getenv("CICLORUM_CONFIDENCE_THRESHOLD", "0.55"))
-    detections = []
-    for output in outputs:
-        for row in output:
-            scores = row[5:]
-            if scores.size == 0:
-                continue
-            class_id = int(np.argmax(scores))
-            confidence = float(scores[class_id])
-            label = labels.get(class_id, "")
-            if confidence >= threshold and any(kind in label for kind in ("bicycle", "bike", "scooter")):
-                detections.append(confidence)
-    elapsed = round(time.perf_counter() - started, 2)
-    occupied = min(len(detections), int(location["capacity"]))
-    confidence = round(float(np.mean(detections)), 2) if detections else 0.0
+    try:
+        threshold = float(os.getenv("CICLORUM_CONFIDENCE_THRESHOLD", "0.25"))
+        if not 0 < threshold < 1:
+            raise ValueError("Invalid model threshold")
+        with _INFERENCE_LOCK:
+            detector, bicycle_ids = _load_bicycle_detector(*_model_paths())
+            from app.vision import scan_views
+            candidates, scan_info = scan_views(detector, bicycle_ids, frame, threshold, scan_mode)
+        confidences = [item["score"] for item in candidates if item["kind"] == "bicycle"]
+        coordinates = [item["box"] for item in candidates]
+        height, width = frame.shape[:2]
+        detections = [{"kind": item["kind"], "x": round(max(0, float(x1)) / width, 5),
+                       "y": round(max(0, float(y1)) / height, 5),
+                       "width": round(max(0, min(width, float(x2)) - max(0, float(x1))) / width, 5),
+                       "height": round(max(0, min(height, float(y2)) - max(0, float(y1))) / height, 5)}
+                      for item, (x1, y1, x2, y2) in zip(candidates, coordinates)]
+    except (cv2.error, OSError, ValueError, ImportError) as exc:
+        raise RuntimeError("Bicycle counting could not run with the current model. You can still submit a rider report.") from exc
+    scooter_count = sum(item["kind"] == "scooter" for item in candidates) if scan_info["scooter_supported"] else None
     return {
+        **estimate_rack_availability(location, len(confidences), scooter_count),
         "location": location["name"],
-        "location_id": location["id"],
-        "available_estimate": max(0, int(location["capacity"]) - occupied),
-        "capacity": int(location["capacity"]),
-        "detected_vehicles": len(detections),
-        "confidence": confidence,
+        "location_id": location_id,
+        "detected_bicycles": len(confidences),
+        "detections": detections,
+        "detected_scooters": scooter_count,
+        "scan_mode": scan_mode,
+        "scan_info": scan_info,
+        "model": Path(_model_paths()[0]).stem,
+        "review_required": True,
+        "confidence": round(float(np.mean(confidences)), 3) if confidences else None,
         "analyzed_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "processing_seconds": elapsed,
-        "status": "estimate",
-        "warning": "Photo-based estimate; availability can change before you arrive. Counts need rack-specific validation.",
-        "image_quality": {"width": width, "height": height, "blur_score": round(blur_score, 1), "brightness": round(brightness, 1)},
+        "processing_seconds": round(time.perf_counter() - started, 2),
+        "status": "bicycle_detection",
+        "warning": "AI estimate: verify every highlighted bicycle. Overlapping bikes and small electric bikes can be missed; a high detection score does not guarantee a correct total. Photograph only the selected rack and review the result.",
     }
