@@ -90,6 +90,17 @@
                 <p class="scan-help">Detailed scans compare seven views and can take several seconds. Scooters are counted separately only when the installed model supports them.</p>
                 <button type="button" id="count-bicycles" class="history-refresh" disabled>Count bicycles again</button>
                 <p id="yolo-status" role="status" aria-live="polite">Choose a photo to count bicycles.</p>
+                <section id="scan-availability" class="scan-availability" hidden aria-labelledby="availability-title">
+                  <h4 id="availability-title">Estimated available spaces</h4>
+                  <p id="availability-rack" class="availability-rack"></p>
+                  <p class="availability-value"><strong id="availability-free"></strong><span id="availability-total"></span></p>
+                  <p class="availability-percentage"><strong id="availability-full-percent"></strong> <span id="availability-free-percent"></span></p>
+                  <meter id="availability-meter" min="0" max="100" value="0" aria-label="Estimated percentage of rack capacity occupied"></meter>
+                  <p id="availability-formula"></p>
+                  <p id="availability-caution" class="availability-caution"></p>
+                  <button type="button" id="use-availability-estimate" aria-describedby="availability-caution" class="history-refresh">Use this estimate in my report</button>
+                  <p>You can edit the count above before sharing. Scanning alone does not publish a report.</p>
+                </section>
               </section>
               <div class="photo-tips" id="photo-tips"><span class="tip-icon">✧</span><span>Frame the full rack in good light. The original is processed in memory. Only a heavily blurred copy is saved for others to view.</span></div>
               <button class="submit-button" type="submit" id="submit-button"><span>Share this report</span><span class="button-arrow">→</span></button>

@@ -23,10 +23,26 @@
 
   const countButton = document.querySelector("#count-bicycles");
   const yoloStatus = document.querySelector("#yolo-status");
+  const availabilityCard = document.querySelector("#scan-availability");
+  let availabilityEstimate = null;
+  let adoptedEstimateValue = null;
+  let lastSelectedLocationId = null;
+  document.querySelector("#use-availability-estimate").addEventListener("click", () => {
+    if (!availabilityEstimate || availabilityEstimate.location_id !== select.value) return;
+    countInput.value = availabilityEstimate.estimated_available_spaces;
+    adoptedEstimateValue = countInput.value;
+    countInput.focus();
+    notify("Estimate added. Check the free spaces before sharing your report.");
+  });
+  countInput.addEventListener("input", () => { adoptedEstimateValue = null; });
   let analysisController = null;
   let analysisRequest = 0;
 
   function resetBicycleCount() {
+    if (adoptedEstimateValue !== null && countInput.value === adoptedEstimateValue) countInput.value = "";
+    adoptedEstimateValue = null;
+    availabilityCard.hidden = true;
+    availabilityEstimate = null;
     document.querySelector("#detection-overlay").replaceChildren();
     ++analysisRequest;
     analysisController?.abort();
@@ -53,6 +69,16 @@
       const payload = await response.json();
       if (requestId !== analysisRequest) return;
       if (!response.ok) throw new Error(payload.error || "Counting is unavailable. Try again or submit your own report.");
+      availabilityEstimate = payload;
+      document.querySelector("#availability-rack").textContent = `${payload.location} · ${payload.capacity_status === "confirmed" ? "confirmed capacity" : "example capacity for testing"}`;
+      document.querySelector("#availability-free").textContent = payload.estimated_available_spaces;
+      document.querySelector("#availability-total").textContent = ` / ${payload.rack_capacity} spaces estimated free`;
+      document.querySelector("#availability-full-percent").textContent = `${payload.estimated_full_percent}% full (estimated)`;
+      document.querySelector("#availability-free-percent").textContent = `· ${payload.estimated_free_percent}% free`;
+      document.querySelector("#availability-meter").value = payload.estimated_full_percent;
+      document.querySelector("#availability-formula").textContent = `${payload.rack_capacity} total spaces − ${payload.detected_occupied_spaces} detected vehicles = ${payload.estimated_available_spaces} estimated free spaces${payload.over_capacity ? " (limited to zero)" : ""}.`;
+      document.querySelector("#availability-caution").textContent = payload.availability_warning;
+      availabilityCard.hidden = false;
       const overlay = document.querySelector("#detection-overlay");
       let bicycleLabel = 0;
       let scooterLabel = 0;
@@ -65,7 +91,7 @@
         label.textContent = box.kind === "scooter" ? `S${++scooterLabel}` : String(++bicycleLabel);
         overlay.append(rect,label);
       });
-      yoloStatus.textContent = `AI estimate: YOLO detected ${payload.detected_bicycles} ${payload.detected_bicycles === 1 ? "bicycle" : "bicycles"} in the photo (${payload.processing_seconds}s). ${payload.scan_info?.view_disagreement || payload.scan_info?.overlap_ambiguity ? "Different views gave conflicting or overlapping detections. Check the numbered boxes carefully. " : ""}${payload.detected_scooters === null ? "Electric scooter counting is unavailable with this model. " : `${payload.detected_scooters} scooters detected. `}${payload.warning}`;
+      yoloStatus.textContent = `AI estimate: YOLO detected ${payload.detected_bicycles} ${payload.detected_bicycles === 1 ? "bicycle" : "bicycles"} in the photo (${payload.processing_seconds}s). ${payload.estimated_available_spaces} of ${payload.rack_capacity} spaces estimated free at ${payload.location}, ${payload.estimated_full_percent}% full. ${payload.scan_info?.view_disagreement || payload.scan_info?.overlap_ambiguity ? "Different views gave conflicting or overlapping detections. Check the numbered boxes carefully. " : ""}${payload.detected_scooters === null ? "Electric scooter counting is unavailable with this model. " : `${payload.detected_scooters} scooters detected. `}${payload.warning}`;
     } catch (error) {
       if (requestId === analysisRequest) yoloStatus.textContent = error.name === "AbortError" ? "Counting took too long. Try again or submit a rider report." : error.message;
     } finally {
@@ -192,6 +218,11 @@
   }
 
   function setLocation(id) {
+    if (id !== lastSelectedLocationId) {
+      countInput.value = "";
+      result.hidden = true;
+      lastSelectedLocationId = id;
+    }
     select.value = id;
     loadHistory();
     if (selectedFile) countBicycles();

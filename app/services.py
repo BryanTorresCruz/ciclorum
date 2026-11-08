@@ -251,6 +251,32 @@ def _read_and_check_image(upload):
     return frame, raw
 
 
+def estimate_rack_availability(location, bicycles, scooters=None):
+    """Prototype assumption: each detected bike/supported scooter uses one space."""
+    capacity = int(location["capacity"])
+    if capacity <= 0:
+        raise ValueError("This rack needs a positive capacity before estimating availability.")
+    occupied = bicycles + (scooters if scooters is not None else 0)
+    full_percent = round(min(capacity, occupied) / capacity * 100, 1)
+    notes = ["Assumes one detected vehicle uses one space. Review the photo before sharing."]
+    if occupied == 0:
+        notes.append("No vehicles were detected; this does not confirm the rack is empty.")
+    if occupied > capacity:
+        notes.append("Detections exceed capacity. Check the rack selection and numbered boxes.")
+    if scooters is None:
+        notes.append("Scooters are not included because this model cannot count them.")
+    return {
+        "rack_capacity": capacity,
+        "capacity_status": location.get("capacity_status", "sample"),
+        "detected_occupied_spaces": occupied,
+        "estimated_available_spaces": max(0, capacity - occupied),
+        "estimated_full_percent": full_percent,
+        "estimated_free_percent": round(100 - full_percent, 1),
+        "over_capacity": occupied > capacity,
+        "availability_warning": " ".join(notes),
+    }
+
+
 def analyze_upload(upload, location_id, scan_mode="detailed"):
     if scan_mode not in {"standard", "detailed"}:
         raise ValueError("Choose Standard or Detailed scanning.")
@@ -277,12 +303,14 @@ def analyze_upload(upload, location_id, scan_mode="detailed"):
                       for item, (x1, y1, x2, y2) in zip(candidates, coordinates)]
     except (cv2.error, OSError, ValueError, ImportError) as exc:
         raise RuntimeError("Bicycle counting could not run with the current model. You can still submit a rider report.") from exc
+    scooter_count = sum(item["kind"] == "scooter" for item in candidates) if scan_info["scooter_supported"] else None
     return {
+        **estimate_rack_availability(location, len(confidences), scooter_count),
         "location": location["name"],
         "location_id": location_id,
         "detected_bicycles": len(confidences),
         "detections": detections,
-        "detected_scooters": sum(item["kind"] == "scooter" for item in candidates) if scan_info["scooter_supported"] else None,
+        "detected_scooters": scooter_count,
         "scan_mode": scan_mode,
         "scan_info": scan_info,
         "model": Path(_model_paths()[0]).stem,

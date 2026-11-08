@@ -41,7 +41,8 @@ class BicycleCountingTests(unittest.TestCase):
         response = self.analyze()
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json['detected_bicycles'], 2)
-        self.assertNotIn('available_estimate', response.json)
+        self.assertEqual(response.json['rack_capacity'], 8)
+        self.assertEqual(response.json['estimated_available_spaces'], 6)
         self.assertAlmostEqual(response.json['confidence'], .7)
         self.assertEqual(detector.predict.call_args.kwargs['classes'], [1])
         self.assertFalse(detector.predict.call_args.kwargs['save'])
@@ -67,6 +68,7 @@ class BicycleCountingTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json['detected_bicycles'], 0)
         self.assertIsNone(response.json['confidence'])
+        self.assertIn('does not confirm the rack is empty', response.json['availability_warning'])
         self.assertTrue(response.json['review_required'])
 
     @patch('app.services._model_paths', side_effect=RuntimeError('Model unavailable'))
@@ -74,6 +76,7 @@ class BicycleCountingTests(unittest.TestCase):
         response = self.analyze()
         self.assertEqual(response.status_code, 503)
         self.assertNotIn('detected_bicycles', response.json)
+        self.assertNotIn('estimated_available_spaces', response.json)
 
     def test_unsupported_station_is_rejected(self):
         response = self.client.post('/api/analyze', data={

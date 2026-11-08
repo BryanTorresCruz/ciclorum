@@ -6,7 +6,7 @@
 
 The model runs on the original image in memory with aspect-ratio-preserving preprocessing at 640 pixels, confidence threshold 0.25, and IoU threshold 0.5. Bicycle/bike and explicit electric-bike classes in custom models are requested and counted; motorcycle detections are not added as bikes. Model caching and an inference lock protect concurrent use. Network/telemetry and automatic dependency installation are disabled before loading Ultralytics; inference explicitly disables saving images, crops, and text files. Only bicycle box coordinates are returned to draw a numbered overlay on the uploader's own browser preview. Shared report photos remain heavily blurred.
 
-All counts require review. The detection score measures a candidate object, not confidence that the total is correct. Zero detections cannot establish that a rack is empty. No free-space estimate is inferred from detections.
+All counts require review. The detection score measures a candidate object, not confidence that the total is correct. Zero detections cannot establish that a rack is empty. A prototype free-space estimate is now computed as max(0, selected rack capacity - detected bicycles - supported detected scooters). The UI labels the one-vehicle/one-space assumption and requires user review before sharing. This arithmetic is not a validated rack-position occupancy model.
 
 ### Earlier YOLO11 development comparison on 2026-11-08
 

@@ -6,7 +6,7 @@ CicloRUM lets a rider select a rack, submit a recent photo, and report how many 
 
 ## Project status
 
-The MVP includes a responsive web app, local SQLite report history, photo and count validation, freshness labels, student account sign-in, guest sessions, and the dataset preparation workflow. Passwords are stored as one-way hashes. Selecting a photo runs a local YOLO26x bicycle count when its model files are installed. No campus-trained model or labeled dataset is included. Detected bicycles are shown separately from rider-reported free positions; errors never become invented counts.
+The MVP includes a responsive web app, local SQLite report history, photo and count validation, freshness labels, student account sign-in, guest sessions, and the dataset preparation workflow. Passwords are stored as one-way hashes. Selecting a photo runs a local YOLO26x bicycle count when its model files are installed. No campus-trained model or labeled dataset is included. Scans show a prototype free-space estimate using the selected rack capacity, and users review it before reporting; errors never become invented counts.
 
 ## Run locally
 
@@ -21,6 +21,12 @@ The MVP includes a responsive web app, local SQLite report history, photo and co
 Station cards label the latest report as Fresh, Outdated, or No reports. Freshness uses each station's configured `freshness_minutes` window (currently 30 minutes), not a confidence score. Selecting a station shows its last 10 reports, newest first, with local submission times. The page refreshes reports every minute while visible and offers a manual Refresh button. A failed refresh is shown explicitly.
 
 The newest submission supplies the directory count. To correct a mistake, submit a new count with a recent photo; earlier entries remain in the history. Different counts can reflect changing parking availability and are not independent verification. Reports remain anonymous and are not linked to accounts.
+
+## Photo-based space estimates
+
+Each successful scan shows the selected rack's capacity, detected vehicles, and **estimated free spaces = max(0, capacity - detected vehicles)**. The fictional racks have capacities 8, 16, and 9, so two detected bikes produce estimates of 6, 14, and 7 free spaces respectively. The card also shows an estimated percentage full and free, rounded to one decimal place, with an occupancy meter: two detected bikes in eight spaces means 25% full and 75% free. Percentages stay within 0–100%; over-capacity detections still trigger a warning. This assumes each detected vehicle occupies one rack position; it does not inspect the geometry of individual spaces. Bikes outside the rack, missed detections, multiple bikes per rail, and unsupported scooters can make the estimate wrong.
+
+Supported scooter detections are included separately; when the installed model cannot count scooters, the UI states they are excluded. Zero detections are not proof that the rack is empty. Over-capacity detections are flagged and the estimate stops at zero. Selecting a different rack clears the previous estimate while the new scan runs. **Use this estimate in my report** copies the number into the editable report field; scanning does not publish a report.
 
 ## Latest blurred report photo
 
