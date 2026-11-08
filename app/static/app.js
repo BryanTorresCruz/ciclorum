@@ -134,7 +134,7 @@
       if (requestId !== photoRequest) return;
       latestPhotoUrl = URL.createObjectURL(blob);
       latestPhoto.src = latestPhotoUrl;
-      latestPhoto.alt = `Heavily blurred latest report photo for ${info.name}`;
+      latestPhoto.alt = `Subtly blurred latest report photo for ${info.name}`;
       document.querySelector("#latest-photo-caption").textContent = `Submitted ${formatTime(info.reportedAt)} · blurred preview only. Availability may have changed.`;
       photoView.hidden = false;
       photoButton.setAttribute("aria-expanded", "true");
@@ -175,7 +175,7 @@
       if (latestPhotoInfo?.reportId !== payload.photo_report_id) closeLatestPhoto();
       latestPhotoInfo = payload.photo_report_id ? {locationId: location.id, name: location.name, reportId: payload.photo_report_id, reportedAt: payload.reports[0].reported_at} : null;
       photoButton.disabled = !latestPhotoInfo;
-      latestPhotoStatus.textContent = latestPhotoInfo ? "View a heavily blurred copy of the latest report photo. Fine details are obscured." : "No photo available for the latest report. New uploads will include a blurred preview.";
+      latestPhotoStatus.textContent = latestPhotoInfo ? "View a subtly blurred copy of the latest report photo. Subtle blur keeps the scene visible; people and sensitive details may still be recognizable." : "No photo available for the latest report. New uploads will include a blurred preview.";
       document.querySelector("#history-rule").textContent = `Fresh means submitted within ${payload.freshness_minutes} minutes. Counts are rider reports and may change before you arrive.`;
       historyStatus.textContent = payload.reports.length ? "Showing up to 10 reports, newest first" : "No reports yet. Share the first update for this station.";
       payload.reports.forEach((report, index) => {

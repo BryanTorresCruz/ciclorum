@@ -2,7 +2,7 @@
 
 **A campus bicycle and scooter parking availability prototype for UPR Mayagüez.**
 
-CicloRUM lets a rider select a rack, submit a recent photo, and report how many positions they saw free. Other riders can view the latest timestamped community report for each rack. The app stores the count, time, and a heavily blurred copy of the latest report photo for each station locally. Original uploads are processed in memory and are not saved. These are rider reports, not live or AI-verified counts.
+CicloRUM lets a rider select a rack, submit a recent photo, and report how many positions they saw free. Other riders can view the latest timestamped community report for each rack. The app stores the count, time, and a subtly blurred copy of the latest report photo for each station locally. Original uploads are processed in memory and are not saved. These are rider reports, not live or AI-verified counts.
 
 ## Project status
 
@@ -32,7 +32,7 @@ Supported scooter detections are included separately; when the installed model c
 
 Select a station and choose **View latest blurred photo** below its recent reports. This viewer fetches only the blurred derivative, never the original upload. Older reports without a photo show an unavailable state. The uploader's own file preview stays local to their browser before submission.
 
-`blur_report_photo` in `app/services.py` reduces the entire frame to at most 16 pixels on its longest side, resizes it to at most 480 pixels, applies Gaussian blur, and re-encodes it as JPEG without the original metadata. This avoids depending on a face or license-plate detector finding every sensitive region. The input remains available in memory for validation or future validated counting; the blurred copy is for display only. Blurring substantially reduces detail but does not guarantee anonymity: recognizable surroundings or broad shapes may remain. Avoid submitting sensitive scenes.
+`blur_report_photo` in `app/services.py` resizes the preview to a maximum of 960 pixels on its longest side (without upscaling), applies a subtle Gaussian blur (sigma 1.8), and re-encodes it as JPEG at quality 85 without original metadata. This retains scene structure and makes bikes and racks easier to see. Subtle blur does not anonymize the photo: people, text, and sensitive details may remain recognizable. Do not upload sensitive scenes for public viewing. Originals remain only in memory for processing. Previously stored strong-blur previews cannot be restored because originals were never saved; upload a new report photo to use the updated blur.
 
 Only the newest report for each station has a retained preview. A newer submission clears the previous report's image field in the same database transaction. The image endpoint requires the latest report ID and returns `private, no-store` and `nosniff` headers. There is no original-image or unblur endpoint. A blur failure rejects the submission. Existing databases receive a nullable image column on startup; prior reports remain unchanged. SQLite backups may retain previously saved blurred copies.
 
@@ -76,7 +76,7 @@ All team members review changes and share collection, testing, and final revisio
 
 ## Privacy and safety
 
-Use only campus-authorized rack photography. Crop to the rack; do not intentionally capture identifiable people or vehicles. Keep any dataset photos in approved restricted storage, and remove faces/plates or discard affected images before labeling. The MVP decodes an uploaded report photo in memory and saves only a heavily blurred derivative alongside rack ID, reported count, and server timestamp, without linking reports to accounts. Original photo bytes, filenames, and embedded image metadata are not retained. Student account email and password hashes are stored in the local SQLite database. Guest sessions are temporary and are not stored as accounts. Define permissions and a retention period before collecting photos for model training.
+Use only campus-authorized rack photography. Crop to the rack; do not intentionally capture identifiable people or vehicles. Keep any dataset photos in approved restricted storage, and remove faces/plates or discard affected images before labeling. The MVP decodes an uploaded report photo in memory and saves only a subtly blurred derivative alongside rack ID, reported count, and server timestamp, without linking reports to accounts. Original photo bytes, filenames, and embedded image metadata are not retained. Student account email and password hashes are stored in the local SQLite database. Guest sessions are temporary and are not stored as accounts. Define permissions and a retention period before collecting photos for model training.
 
 ## MVP limits
 

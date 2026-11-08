@@ -12,7 +12,7 @@ from flask import Flask
 from werkzeug.datastructures import FileStorage
 
 from app.routes import api
-from app.services import get_report_history, initialize_report_store, submit_report
+from app.services import blur_report_photo, get_report_history, initialize_report_store, submit_report
 
 
 class ReportPrivacyTests(unittest.TestCase):
@@ -52,12 +52,21 @@ class ReportPrivacyTests(unittest.TestCase):
         self.assertNotEqual(response.data, self.raw)
         self.assertNotIn(b"private-location-metadata", response.data)
         blurred = cv2.imdecode(np.frombuffer(response.data, np.uint8), cv2.IMREAD_COLOR)
-        self.assertLessEqual(max(blurred.shape[:2]), 480)
+        self.assertLessEqual(max(blurred.shape[:2]), 960)
         detail = cv2.Laplacian(cv2.cvtColor(blurred, cv2.COLOR_BGR2GRAY), cv2.CV_64F).var()
         original_detail = cv2.Laplacian(cv2.cvtColor(self.frame, cv2.COLOR_BGR2GRAY), cv2.CV_64F).var()
-        self.assertLess(detail, original_detail * .01)
+        self.assertLess(detail, original_detail)
         with closing(sqlite3.connect(self.database)) as db:
             self.assertEqual(db.execute("SELECT blurred_photo FROM reports").fetchone()[0], response.data)
+
+    def test_subtle_blur_preserves_visible_scene_structure(self):
+        frame = np.full((480, 640, 3), 20, dtype=np.uint8)
+        for x in range(0, 640, 40):
+            frame[:, x:x+20] = 230
+        preview = cv2.imdecode(np.frombuffer(blur_report_photo(frame), np.uint8), cv2.IMREAD_COLOR)
+        self.assertEqual(preview.shape, frame.shape)
+        # Broad scene features should remain distinct instead of becoming a wash.
+        self.assertGreater(float(preview[240,10].mean()) - float(preview[240,30].mean()), 150)
 
     def test_replacement_keeps_only_latest_photo_per_station(self):
         self.submit()

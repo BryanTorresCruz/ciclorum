@@ -135,19 +135,13 @@ def get_report_history(database, location_id):
 
 
 def blur_report_photo(frame):
-    """Create a heavily obscured, metadata-free JPEG; never return the input bytes.
-
-    Whole-frame reduction avoids depending on face/plate detection coverage.
-    Blurring reduces detail but is not a guarantee of anonymity for every scene.
-    """
+    """Create a subtly blurred, metadata-free preview, not an anonymized image."""
     height, width = frame.shape[:2]
-    scale = 480 / max(height, width)
+    scale = min(1, 960 / max(height, width))
     size = (max(1, round(width * scale)), max(1, round(height * scale)))
-    tiny_scale = 16 / max(height, width)
-    tiny = cv2.resize(frame, (max(1, round(width * tiny_scale)), max(1, round(height * tiny_scale))), interpolation=cv2.INTER_AREA)
-    obscured = cv2.resize(tiny, size, interpolation=cv2.INTER_LINEAR)
-    obscured = cv2.GaussianBlur(obscured, (0, 0), sigmaX=16, sigmaY=16)
-    success, encoded = cv2.imencode(".jpg", obscured, [cv2.IMWRITE_JPEG_QUALITY, 70])
+    preview = cv2.resize(frame, size, interpolation=cv2.INTER_AREA)
+    obscured = cv2.GaussianBlur(preview, (0, 0), sigmaX=1.8, sigmaY=1.8)
+    success, encoded = cv2.imencode(".jpg", obscured, [cv2.IMWRITE_JPEG_QUALITY, 85])
     if not success:
         raise ValueError("The private preview could not be created. Please try another photo.")
     return encoded.tobytes()
