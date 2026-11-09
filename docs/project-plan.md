@@ -4,6 +4,25 @@
 
 Build a prototype that helps UPR Mayagüez riders check designated bicycle/scooter racks. The initial release covers three campus-approved rack locations, user-submitted photos, a location selector, upload validation, a timestamped estimate, and a warning when quality or model confidence is inadequate. It does not reserve spaces or promise live availability.
 
+## Status and reforecast — November 7, 2026
+
+The repository contains a responsive web MVP with a community-report workflow and a separate experimental AI-analysis action. The manual report path is the operational fallback. The AI path has YOLO output decoding, class-aware non-maximum suppression, and a no-detection abstention result, but the repository contains no campus-trained weights or campus photo dataset. The three current rack names and capacities are samples. Confirm whether photos, permissions, or model artifacts are maintained in private team storage before treating those activities as incomplete.
+
+The following remaining schedule is a proposed reforecast, not evidence that the work has been completed. Replace each target date with the actual status after the next project meeting:
+
+| Work | Lead | Target window | Evidence |
+|---|---|---|---|
+| Confirm final scope, rack permissions, and position definition | Angel + Juan | Nov 7–9 | Decision log and permission status |
+| Survey selected racks and collect/organize at least 100 authorized images | Juan + team | Nov 8–14 | Site sheets and private capture-session inventory |
+| Review labels and freeze session-grouped data splits | Juan + team | Nov 12–18 | Reviewed manifest and split report |
+| Train a baseline and document model errors | Juan | Nov 15–22 | Model artifact, held-out metrics, error examples |
+| Configure and test AI integration with the web app | Bryan + Juan | Nov 17–24 | End-to-end demo with configured model |
+| Complete functional, usability, privacy, performance, and stress testing | Bryan + team | Nov 23–30 | Completed test log and evidence tracker |
+| Fix major defects and finish report/user guide | Angel + team | Dec 1–7 | Final report draft, user guide, corrected code |
+| Rehearse demo; finish website, elevator video, and slides | Angel + team | Dec 8–11 | Final documentation package |
+
+If campus permission or a usable rack dataset cannot be secured in time, demonstrate the manual-report MVP and identify automated counting as experimental. Do not use unapproved images or invent model metrics.
+
 ## Current baseline and reforecast
 
 The proposal's original September 24–December 12, 2026 schedule has begun to elapse. As of October 28, the remaining work should be planned against the course's actual submission date with Angel confirming it with the instructor. Proposed sequence:

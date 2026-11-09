@@ -11,6 +11,7 @@
   const preview = document.querySelector("#photo-preview");
   const result = document.querySelector("#result-card");
   const submit = document.querySelector("#submit-button");
+  const aiSubmit = document.querySelector("#analyze-ai-button");
   const toast = document.querySelector("#toast");
   let locations = [];
   let previewUrl = null;
@@ -68,6 +69,32 @@
     toast.textContent = message;
     toast.classList.add("show");
     window.setTimeout(() => toast.classList.remove("show"), 2600);
+  }
+
+  function showResult(title, detail, number = null, error = false) {
+    result.replaceChildren();
+    const heading = document.createElement("h3");
+    if (number !== null) {
+      const numberNode = document.createElement("span");
+      numberNode.className = "result-number";
+      numberNode.textContent = String(number);
+      heading.append(numberNode, document.createTextNode(title));
+    } else {
+      heading.textContent = title;
+    }
+    const description = document.createElement("p");
+    description.textContent = detail;
+    result.append(heading, description);
+    result.classList.toggle("error", error);
+    result.hidden = false;
+  }
+
+  function finishResult() {
+    result.focus({ preventScroll: true });
+    result.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      block: "nearest",
+    });
   }
 
   const initialToast = toast.textContent.trim();
@@ -262,6 +289,7 @@
     }
     form.setAttribute("aria-busy", "true");
     submit.disabled = true;
+    aiSubmit.disabled = true;
     submit.querySelector("span:first-child").textContent = "Checking the photo…";
     result.hidden = true;
     try {
@@ -269,27 +297,61 @@
       reportData.set("photo", selectedFile);
       const response = await fetch("/api/report", { method: "POST", body: reportData });
       const payload = await response.json();
-      result.classList.toggle("error", !response.ok);
       if (!response.ok) {
-        result.innerHTML = "<h3>We couldn't save your report</h3><p></p>";
-        result.querySelector("p").textContent = payload.error || "Please try another photo.";
+        showResult("We couldn't save your report", payload.error || "Please try another photo.", null, true);
       } else {
         const stamp = formatTime(payload.reported_at);
-        result.innerHTML = `<h3><span class="result-number"></span> open positions reported</h3><p class="result-caption"></p>`;
-        result.querySelector(".result-number").textContent = payload.available_spaces;
-        result.querySelector(".result-caption").textContent = `${payload.location} · Shared ${stamp}. ${payload.message}`;
+        showResult(" open positions reported", `${payload.location} · Shared ${stamp}. ${payload.message}`, payload.available_spaces);
         await Promise.all([loadReports(), loadHistory()]);
       }
     } catch (error) {
-      result.classList.add("error");
-      result.innerHTML = "<h3>Connection issue</h3><p>We couldn't reach the reporting service. Check your connection and try again.</p>";
+      showResult("Connection issue", "We couldn't reach the reporting service. Check your connection and try again.", null, true);
     } finally {
       form.setAttribute("aria-busy", "false");
       result.hidden = false;
       submit.disabled = false;
-      submit.querySelector("span:first-child").textContent = "Share this report";
-      result.focus({ preventScroll: true });
-      result.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+      aiSubmit.disabled = false;
+      submit.querySelector("span:first-child").textContent = "Share my rider report";
+      finishResult();
+    }
+  });
+
+  aiSubmit.addEventListener("click", async () => {
+    if (!select.value || !selectedFile) {
+      if (!select.value) { notify("Choose a supported rack first."); select.focus(); }
+      else showPhotoError("Add a rack photo to continue.");
+      return;
+    }
+
+    form.setAttribute("aria-busy", "true");
+    aiSubmit.disabled = true;
+    submit.disabled = true;
+    aiSubmit.querySelector("span:first-child").textContent = "Analyzing photo…";
+    result.hidden = true;
+    try {
+      const analysisData = new FormData();
+      analysisData.set("csrf_token", form.querySelector('input[name="csrf_token"]').value);
+      analysisData.set("location_id", select.value);
+      analysisData.set("photo", selectedFile);
+      const response = await fetch("/api/analyze", { method: "POST", body: analysisData });
+      const payload = await response.json();
+      if (!response.ok) {
+        showResult("AI analysis unavailable", payload.error || "The image could not be analyzed.", null, true);
+      } else if (payload.status !== "estimate" || payload.available_estimate === null) {
+        showResult("No reliable count produced", payload.warning || "The model could not determine rack occupancy. Try a clearer photo or share a rider report.", null, true);
+      } else {
+        const stamp = formatTime(payload.analyzed_at);
+        const detail = `${payload.location} · ${payload.detected_vehicles} detected object(s) · Mean detection score ${Math.round(payload.confidence * 100)}% · ${payload.processing_seconds}s · Analyzed ${stamp}. ${payload.warning}`;
+        showResult(" estimated open positions", detail, payload.available_estimate);
+      }
+    } catch (error) {
+      showResult("Connection issue", "We couldn't reach the analysis service. Check your connection and try again.", null, true);
+    } finally {
+      form.setAttribute("aria-busy", "false");
+      aiSubmit.disabled = false;
+      submit.disabled = false;
+      aiSubmit.querySelector("span:first-child").textContent = "Estimate with computer vision";
+      finishResult();
     }
   });
 

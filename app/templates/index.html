@@ -78,7 +78,9 @@
               <p id="photo-error" class="field-error" role="alert" hidden></p>
               <div id="preview-wrap" class="preview-wrap" hidden><img id="photo-preview" alt="Selected rack photo preview"><div class="preview-caption"><span id="preview-name"></span><button type="button" id="remove-photo" aria-label="Remove photo">×</button></div></div>
               <div class="photo-tips" id="photo-tips"><span class="tip-icon">✧</span><span>Frame the full rack in good light. Photos are checked in memory and never saved.</span></div>
-              <button class="submit-button" type="submit" id="submit-button"><span>Share this report</span><span class="button-arrow">→</span></button>
+              <button class="submit-button" type="submit" id="submit-button"><span>Share my rider report</span><span class="button-arrow">→</span></button>
+              <button class="submit-button ai-analysis-button" type="button" id="analyze-ai-button" aria-describedby="ai-analysis-note"><span>Estimate with computer vision</span><span class="button-arrow">✦</span></button>
+              <p class="ai-analysis-note" id="ai-analysis-note">AI analysis requires a trained campus model. If one is not configured, no automated count will be shown.</p>
             </form>
             <div id="result-card" class="result-card" hidden tabindex="-1" role="region" aria-label="Report submission result"></div>
             <div class="estimate-foot"><span class="clock-icon">◷</span>Rider-reported snapshots are not live or AI-verified.</div>

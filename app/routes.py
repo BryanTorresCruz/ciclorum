@@ -167,4 +167,6 @@ def analyze():
         return jsonify({"error": str(exc)}), 400
     except RuntimeError as exc:
         return jsonify({"error": str(exc)}), 503
-    return jsonify(result)
+    response = jsonify(result)
+    response.headers["Cache-Control"] = "no-store"
+    return response

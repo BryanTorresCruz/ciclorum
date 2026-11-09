@@ -2,11 +2,13 @@
 
 **A campus bicycle and scooter parking availability prototype for UPR Mayagüez.**
 
-CicloRUM lets a rider select a rack, submit a recent photo, and report how many positions they saw free. Other riders can view the latest timestamped community report for each rack. The app stores the count and time locally, but discards each photo after checking it in memory. These are rider reports, not live or AI-verified counts.
+CicloRUM is a responsive web prototype with two workflows. In the community-report workflow, a rider selects a rack, uploads a recent photo, and enters how many positions they saw free. The server validates the image, discards it after in-memory processing, and stores only the rack ID, rider-entered count, and server timestamp. Other riders can view the latest timestamped report and a short history.
+
+A separate experimental computer-vision action can request an estimate from a locally configured Darknet-format YOLO model. OpenCV DNN runs the model, class-aware non-maximum suppression removes duplicate overlapping detections, and the result is marked provisional. When no bicycle or scooter is detected, the app abstains rather than treating an empty detection list as a completely free rack. No campus-trained weights or labeled campus dataset are included. Do not present an AI estimate as confirmed availability.
 
 ## Project status
 
-The MVP includes a responsive web app, local SQLite report history, photo and count validation, freshness labels, student account sign-in, guest sessions, and the dataset preparation workflow. Passwords are stored as one-way hashes. The computer-vision endpoint remains optional: it supports a locally supplied OpenCV DNN model, but no campus-trained model or labeled dataset is included. The app never invents an AI count.
+The MVP includes a responsive web app, local SQLite report history, photo and count validation, freshness labels, student account sign-in, guest sessions, and the dataset preparation workflow. Passwords are stored as one-way hashes. The app includes separate manual-report and experimental AI-analysis actions. The computer-vision path needs local model files and is not validated for campus use.
 
 ## Run locally
 
@@ -15,6 +17,8 @@ The MVP includes a responsive web app, local SQLite report history, photo and co
 3. Install dependencies with `pip install -r requirements.txt`.
 4. Start the app with `python run.py`.
 5. Open `http://127.0.0.1:5000`.
+
+For development tests, install `pip install -r requirements-dev.txt` and run `python -m pytest -q`.
 
 ## Judging rider reports
 
@@ -36,9 +40,15 @@ By default the app uses three clearly marked sample locations and sample capacit
 
 ## Computer vision setup
 
-The adapter expects OpenCV Darknet-format YOLO files. Set `CICLORUM_MODEL_CONFIG`, `CICLORUM_MODEL_WEIGHTS`, and optionally `CICLORUM_MODEL_NAMES` to local paths. Model artifacts are intentionally excluded from Git. See [the model guide](docs/model-and-evaluation.md) for the labeling contract, training workflow, and evaluation safeguards.
+The experimental adapter expects OpenCV Darknet-format YOLO files. Set all three environment variables to local paths:
 
-The prototype currently counts detected bicycles/scooters as occupied units and subtracts that count from the rack's configured capacity. That is only a baseline: rack geometry, multiple bikes per rail, and overlapping detections require validation and may make the result unsuitable for user decisions. Never report results as confirmed availability.
+- `CICLORUM_MODEL_CONFIG`: model `.cfg` file
+- `CICLORUM_MODEL_WEIGHTS`: model `.weights` file
+- `CICLORUM_MODEL_NAMES`: class-name `.names` file
+
+Optional thresholds are `CICLORUM_CONFIDENCE_THRESHOLD` (default `0.55`) and `CICLORUM_NMS_THRESHOLD` (default `0.45`). Model artifacts and private photos are intentionally excluded from Git. Verify the source and license for any pretrained weights before use or redistribution. See [the model guide](docs/model-and-evaluation.md).
+
+The adapter applies class-aware non-maximum suppression and uses objectness multiplied by class score as its detection score. A no-detection result is returned as **uncertain**, not as `capacity` free positions. A positive detection result still uses a simple baseline: detected bicycles/scooters are subtracted from the configured rack capacity. Validate that rule by rack against manually adjudicated ground truth before using it to guide riders. The processing time returned by the adapter includes model loading and inference, and excludes browser upload time and image decoding.
 
 ## Team ownership
 
@@ -46,7 +56,7 @@ The prototype currently counts detected bicycles/scooters as occupied units and 
 - **Juan Ortiz Abouomar — vision and data:** site survey, permission status, privacy-safe photo collection, labeling, model training/evaluation, error analysis.
 - **Bryan Torres Cruz — application and integration:** interface, upload/API, model integration, functional and usability checks.
 
-All team members review changes and share collection, testing, and final revisions. See [the project plan](docs/project-plan.md) and [contribution guide](CONTRIBUTING.md).
+All team members review changes and share collection, testing, and final revisions. See [the project plan](docs/project-plan.md), [the requirements/evidence tracker](docs/requirements-evidence.md), and [the contribution guide](CONTRIBUTING.md). The report-continuation draft is in [docs/report-continuation.md](docs/report-continuation.md).
 
 ## Privacy and safety
 
@@ -54,7 +64,7 @@ Use only campus-authorized rack photography. Crop to the rack; do not intentiona
 
 ## MVP limits
 
-- Counts are entered by the rider and are not verified by computer vision.
+- Community counts are entered by the rider. The experimental AI count is provisional and is withheld when the model detects no bicycle or scooter.
 - The bundled rack names/capacities are placeholders, not campus facts.
 - The latest report can be stale; the default freshness window is a prototype setting.
 - The SQLite database is local to the server; accounts do not synchronize across computers. Student email verification, password recovery, moderation, and cloud synchronization are not implemented. Guest access is temporary.

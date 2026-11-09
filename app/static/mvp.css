@@ -129,6 +129,7 @@ body::before{z-index:0;opacity:.06}
 .file-meta{font-size:12px;color:#52665c;letter-spacing:.3px}
 .photo-tips,.estimate-foot{font-size:13px;line-height:1.6;color:#52665c;align-items:flex-start}
 .submit-button{min-height:50px;height:auto;padding:12px 16px;font-size:16px}
+.ai-analysis-note{font-size:13px;line-height:1.6;color:#52665c}
 .preview-wrap img{height:200px;object-fit:contain;background:#f1f5ef}
 .preview-caption{font-size:13px;gap:12px}.preview-caption span{overflow-wrap:anywhere;min-width:0}
 .preview-caption button{width:44px;height:44px;flex:none;font-size:24px}

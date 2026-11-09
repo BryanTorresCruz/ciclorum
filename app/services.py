@@ -11,6 +11,8 @@ import cv2
 import numpy as np
 from werkzeug.security import check_password_hash, generate_password_hash
 
+from app.vision import decode_yolo_detections
+
 ROOT = Path(__file__).resolve().parents[1]
 LOCATIONS_FILE = ROOT / "data" / "locations.json"
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
@@ -164,10 +166,14 @@ def _model_paths():
     config = os.getenv("CICLORUM_MODEL_CONFIG")
     weights = os.getenv("CICLORUM_MODEL_WEIGHTS")
     names = os.getenv("CICLORUM_MODEL_NAMES")
-    if not config or not weights or not Path(config).is_file() or not Path(weights).is_file():
+    if (
+        not config or not weights or not names
+        or not Path(config).is_file() or not Path(weights).is_file() or not Path(names).is_file()
+    ):
         raise RuntimeError(
-            "The campus vision model is not configured yet. No availability estimate was created. "
-            "Set CICLORUM_MODEL_CONFIG and CICLORUM_MODEL_WEIGHTS after training and validating the model."
+            "The campus vision model is not fully configured yet. No availability estimate was created. "
+            "Set CICLORUM_MODEL_CONFIG, CICLORUM_MODEL_WEIGHTS, and CICLORUM_MODEL_NAMES "
+            "after training and validating the model."
         )
     return config, weights, names
 
@@ -208,40 +214,85 @@ def analyze_upload(upload, location_id):
 
     config, weights, names_path = _model_paths()
     started = time.perf_counter()
-    net = cv2.dnn.readNetFromDarknet(config, weights)
-    names = []
-    if names_path and Path(names_path).is_file():
+    try:
+        net = cv2.dnn.readNetFromDarknet(config, weights)
         names = Path(names_path).read_text(encoding="utf-8").splitlines()
-    labels = {index: name.strip().lower() for index, name in enumerate(names)}
-    output_layers = net.getUnconnectedOutLayersNames()
-    blob = cv2.dnn.blobFromImage(frame, 1 / 255.0, (416, 416), swapRB=True, crop=False)
-    net.setInput(blob)
-    outputs = net.forward(output_layers)
-    threshold = float(os.getenv("CICLORUM_CONFIDENCE_THRESHOLD", "0.55"))
-    detections = []
-    for output in outputs:
-        for row in output:
-            scores = row[5:]
-            if scores.size == 0:
-                continue
-            class_id = int(np.argmax(scores))
-            confidence = float(scores[class_id])
-            label = labels.get(class_id, "")
-            if confidence >= threshold and any(kind in label for kind in ("bicycle", "bike", "scooter")):
-                detections.append(confidence)
+        labels = {index: name.strip().lower() for index, name in enumerate(names) if name.strip()}
+        if not labels:
+            raise RuntimeError("The model class-name file is empty. No availability estimate was created.")
+        output_layers = net.getUnconnectedOutLayersNames()
+        blob = cv2.dnn.blobFromImage(frame, 1 / 255.0, (416, 416), swapRB=True, crop=False)
+        net.setInput(blob)
+        outputs = net.forward(output_layers)
+    except (cv2.error, OSError, UnicodeError) as exc:
+        raise RuntimeError("The configured vision model or class-name file could not be loaded.") from exc
+
+    try:
+        threshold = float(os.getenv("CICLORUM_CONFIDENCE_THRESHOLD", "0.55"))
+        nms_threshold = float(os.getenv("CICLORUM_NMS_THRESHOLD", "0.45"))
+        detections = decode_yolo_detections(
+            outputs,
+            labels,
+            width,
+            height,
+            confidence_threshold=threshold,
+            nms_threshold=nms_threshold,
+        )
+    except ValueError as exc:
+        raise RuntimeError(f"The configured detection thresholds are invalid: {exc}") from exc
+
     elapsed = round(time.perf_counter() - started, 2)
-    occupied = min(len(detections), int(location["capacity"]))
-    confidence = round(float(np.mean(detections)), 2) if detections else 0.0
+    detected_count = len(detections)
+    mean_detection_confidence = (
+        round(float(np.mean([item["confidence"] for item in detections])), 2)
+        if detections else None
+    )
+    analyzed_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    quality = {
+        "width": width,
+        "height": height,
+        "blur_score": round(blur_score, 1),
+        "brightness": round(brightness, 1),
+    }
+
+    # No detections are ambiguous: the rack may be empty, or the model may have
+    # failed to recognize the scene. Never turn that ambiguity into full capacity.
+    if not detections:
+        return {
+            "location": location["name"],
+            "location_id": location["id"],
+            "available_estimate": None,
+            "capacity": int(location["capacity"]),
+            "detected_vehicles": 0,
+            "confidence": None,
+            "analyzed_at": analyzed_at,
+            "processing_seconds": elapsed,
+            "status": "uncertain",
+            "warning": (
+                "The model did not detect a bicycle or scooter. This does not prove the rack is empty; "
+                "no availability count was produced. Try a clearer photo or use a rider report."
+            ),
+            "image_quality": quality,
+        }
+
+    # This baseline assumes one detected vehicle occupies one rack position.
+    # It remains provisional until rack-specific tests validate that assumption.
+    occupied = min(detected_count, int(location["capacity"]))
     return {
         "location": location["name"],
         "location_id": location["id"],
         "available_estimate": max(0, int(location["capacity"]) - occupied),
         "capacity": int(location["capacity"]),
-        "detected_vehicles": len(detections),
-        "confidence": confidence,
-        "analyzed_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "detected_vehicles": detected_count,
+        "confidence": mean_detection_confidence,
+        "analyzed_at": analyzed_at,
         "processing_seconds": elapsed,
         "status": "estimate",
-        "warning": "Photo-based estimate; availability can change before you arrive. Counts need rack-specific validation.",
-        "image_quality": {"width": width, "height": height, "blur_score": round(blur_score, 1), "brightness": round(brightness, 1)},
+        "warning": (
+            "Provisional photo-based estimate. One detected vehicle is treated as one occupied position; "
+            "multiple bikes per rail, missed objects, and overlapping detections can affect the count. "
+            "Availability can change before you arrive."
+        ),
+        "image_quality": quality,
+        "detections": detections,
     }
