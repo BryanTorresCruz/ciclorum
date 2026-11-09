@@ -16,3 +16,5 @@ data/model-artifacts/
 .DS_Store
 work/
 outputs/
+evaluation_results/
+split_manifest.csv

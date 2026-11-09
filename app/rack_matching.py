@@ -94,7 +94,7 @@ def match_rack(
     separated by 10 m.
     """
     if not (-90 <= lat <= 90 and -180 <= lon <= 180):
-        raise ValueError("Coordinated out of range")
+        raise ValueError("Coordinates out of range")
     if accuracy_m is not None and not (math.isfinite(accuracy_m) and accuracy_m >= 0):
         raise ValueError("Precision must be a non-negative number")
     if not racks:

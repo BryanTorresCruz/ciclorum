@@ -2,3 +2,4 @@ Flask>=3.0,<4.0
 opencv-python>=4.9,<5.0
 numpy>=1.26,<3.0
 ultralytics==8.4.208
+pytest>=7.4,<8.0
