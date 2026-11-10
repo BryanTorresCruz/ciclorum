@@ -42,6 +42,15 @@
           </div>
         </section>
 
+        <section class="campus-map-section" aria-labelledby="campus-map-title">
+          <div class="campus-map-heading"><div><div class="section-kicker">EXPLORE CAMPUS</div><h2 id="campus-map-title">Choose a location on the map</h2></div><a class="text-link" href="{{ url_for('static', filename='images/campus-map.png') }}" target="_blank" rel="noopener">Open full-size map <span aria-hidden="true">↗</span></a></div>
+          <p id="campus-map-help">Press the highlighted Centro de Estudiantes area to see its racks. More locations will be added later. You can also use the location dropdown below.</p>
+          <div class="campus-map-frame">
+            <img src="{{ url_for('static', filename='images/campus-map.png') }}" alt="Campus overview map with Centro de Estudiantes highlighted toward the lower right" width="1578" height="996" decoding="async">
+            <button id="map-centro" class="campus-map-hotspot" type="button" disabled aria-label="Centro de Estudiantes: show its racks" aria-controls="locations" aria-describedby="campus-map-help" aria-pressed="false"><span class="map-hotspot-label">View racks <span aria-hidden="true">↘</span></span></button>
+          </div>
+        </section>
+
         <section class="workspace-grid">
           <div class="panel locations-panel" id="locations" tabindex="-1">
             <div class="panel-heading"><div><div class="section-kicker">FIND A STATION</div><h2>Find a campus rack</h2></div><span class="count-pill" id="rack-count">SELECT A PLACE</span></div>
@@ -49,7 +58,7 @@
             <label class="field-label" for="section-select">1. Campus location</label>
             <div class="select-wrap"><select id="section-select" aria-describedby="section-status" disabled><option value="">Loading campus locations…</option></select></div>
             <p id="section-status" class="section-status" role="status">Loading campus locations…</p>
-            <h3 class="section-racks-title" id="section-racks-title">2. Select a rack</h3>
+            <h3 class="section-racks-title" id="section-racks-title" tabindex="-1">2. Select a rack</h3>
             <div class="location-list" id="location-list"><div class="loading-row">Loading supported locations…</div></div>
             <section class="report-history" aria-labelledby="history-title" aria-busy="false" id="report-history" hidden>
               <div class="history-heading"><h3 id="history-title">Recent reports</h3><button type="button" id="refresh-reports" class="history-refresh">Refresh</button></div>
@@ -65,7 +74,7 @@
               <ol id="history-list" class="history-list" tabindex="0" aria-label="Recent reports, newest first"></ol>
               <details class="report-guidance"><summary>Different counts or a mistake?</summary><p>The newest report appears in the directory. Counts can change as riders arrive or leave; recent reports are not independent verification. If you made a mistake, submit a new report with the corrected count and a recent photo. Previous reports stay in the history.</p></details>
             </section>
-            <div class="map-card map-pending" role="status"><span class="map-pending-icon" aria-hidden="true">⌖</span><div class="map-pending-copy"><span class="map-pending-kicker">CAMPUS MAP</span><strong>Map coming soon</strong><small>We’ll add verified station positions when the updated map is ready.</small></div><span class="map-pending-tag">PENDING</span></div>
+
             <div class="privacy-note"><span>◈</span><p><b>Original report photos aren’t saved.</b><br>Only a subtly blurred copy of the latest photo is kept for each station.</p></div>
           </div>
 

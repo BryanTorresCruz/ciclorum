@@ -13,8 +13,8 @@ class Element {
   addEventListener(type,fn) { this.events[type]=fn; }
   querySelector(key) { if(!this.parts.has(key)) this.parts.set(key,new Element()); return this.parts.get(key); }
   querySelectorAll() { return []; }
-  focus() {}
-  scrollIntoView() {}
+  focus() { this.focused=true; }
+  scrollIntoView() { this.scrolled=true; }
   fire(type) { return this.events[type]?.({preventDefault(){}}); }
 }
 (async () => {
@@ -37,7 +37,12 @@ class Element {
   assert.equal(get('#location-list').children.filter(row=>row.className==='location-row').length,0);
   assert.equal(get('#location-select').disabled,true);
   assert.equal(get('#submit-button').disabled,true);
-  get('#section-select').value='Centro de Estudiante';get('#section-select').fire('change');await settle();
+  assert.equal(get('#map-centro').disabled,false);
+  get('#map-centro').fire('click');await settle();
+  assert.equal(get('#section-select').value,'Centro de Estudiante');
+  assert.equal(get('#map-centro').attrs['aria-pressed'],'true');
+  assert.equal(get('#section-racks-title').focused,true);
+  assert.equal(get('#section-racks-title').scrolled,true);
   assert.equal(get('#location-list').children.length,8);
   assert.equal(get('#location-select').value,'');
   assert.equal(get('#submit-button').disabled,true);
@@ -46,6 +51,8 @@ class Element {
   assert.equal(get('#submit-button').disabled,false);
   assert.equal(get('#upload-zone').disabled,false);
   assert.equal(get('#report-history').hidden,false);
+  get('#map-centro').fire('click');await settle();
+  assert.equal(get('#location-select').value,racks[0].id);
   get('#available-spaces').value='5';
   get('#section-select').value='Edificio de Ingeniería';get('#section-select').fire('change');await settle();
   assert.equal(get('#location-select').disabled,true);
@@ -56,9 +63,10 @@ class Element {
   assert.equal(get('#report-history').hidden,true);
   assert.equal(get('#scan-availability').hidden,true);
   assert.match(get('#section-status').textContent,/pending/);
+  assert.equal(get('#map-centro').attrs['aria-pressed'],'false');
   get('#section-select').value='Centro de Estudiante';get('#section-select').fire('change');await settle();
   assert.equal(get('#location-list').children.length,8);
   assert.equal(get('#location-select').value,'');
   assert.equal(get('#submit-button').disabled,true);
-  console.log('PASS: location first, 8 filtered racks, explicit rack selection, empty Engineering state, stale selections cleared, reporting disabled until a rack is chosen.');
+  console.log('PASS: map activation, keyboard focus/scroll target, dropdown sync, repeated click preserves rack selection, location first, 8 filtered racks, explicit rack selection, empty Engineering state, stale selections cleared, reporting disabled until a rack is chosen.');
 })().catch(error=>{console.error(error);process.exitCode=1});
