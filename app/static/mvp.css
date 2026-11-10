@@ -14,6 +14,10 @@
 .station-photo-symbol{font-size:20px;line-height:1}
 .station-photo-caption{font-size:7px;color:#82917b;text-align:center}
 .station-meta{line-height:1.4}
+.campus-map{position:relative;margin-top:14px;border-radius:8px;overflow:hidden;background:#143d2b;line-height:0}
+.campus-map img{display:block;width:100%;height:auto}
+.map-pin{position:absolute;transform:translate(-50%,-100%);min-width:26px;height:26px;padding:0 6px;border:0;border-radius:13px 13px 13px 3px;background:#173f36;color:#cfed70;font:700 12px Manrope,sans-serif;cursor:pointer;line-height:26px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.map-pin[aria-pressed="true"]{background:#cfed70;color:#173f36}
 .map-pending{display:flex;align-items:center;gap:12px;height:auto;min-height:104px;padding:15px;background:#f0f5eb}
 .map-pending-icon{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:10px;background:#fff;color:#769359;font-size:22px}
 .map-pending-copy{display:grid;gap:3px;min-width:0}

@@ -138,9 +138,10 @@ def submit_report(upload, location_id, available_spaces, database):
         available = int(available_spaces)
     except (TypeError, ValueError):
         raise ValueError("Enter the number of free rack positions you saw.")
-    capacity = int(location["capacity"])
-    if available < 0 or available > capacity:
-        raise ValueError(f"Enter a number from 0 to {capacity} for this sample rack.")
+    capacity = location.get("capacity")
+    limit = 40 if capacity is None else int(capacity)
+    if available < 0 or available > limit:
+        raise ValueError(f"Enter a number from 0 to {limit}.")
 
     frame, _raw = _read_and_check_image(upload)
     # The photo is only decoded in memory. The MVP stores the count and time, never the image.
@@ -214,85 +215,47 @@ def analyze_upload(upload, location_id):
 
     config, weights, names_path = _model_paths()
     started = time.perf_counter()
-    try:
-        net = cv2.dnn.readNetFromDarknet(config, weights)
-        names = Path(names_path).read_text(encoding="utf-8").splitlines()
-        labels = {index: name.strip().lower() for index, name in enumerate(names) if name.strip()}
-        if not labels:
-            raise RuntimeError("The model class-name file is empty. No availability estimate was created.")
-        output_layers = net.getUnconnectedOutLayersNames()
-        blob = cv2.dnn.blobFromImage(frame, 1 / 255.0, (416, 416), swapRB=True, crop=False)
-        net.setInput(blob)
-        outputs = net.forward(output_layers)
-    except (cv2.error, OSError, UnicodeError) as exc:
-        raise RuntimeError("The configured vision model or class-name file could not be loaded.") from exc
-
-    try:
-        threshold = float(os.getenv("CICLORUM_CONFIDENCE_THRESHOLD", "0.55"))
-        nms_threshold = float(os.getenv("CICLORUM_NMS_THRESHOLD", "0.45"))
-        detections = decode_yolo_detections(
-            outputs,
-            labels,
-            width,
-            height,
-            confidence_threshold=threshold,
-            nms_threshold=nms_threshold,
-        )
-    except ValueError as exc:
-        raise RuntimeError(f"The configured detection thresholds are invalid: {exc}") from exc
-
+    net = cv2.dnn.readNetFromDarknet(config, weights)
+    names = Path(names_path).read_text(encoding="utf-8").splitlines()
+    labels = {index: name.strip().lower() for index, name in enumerate(names) if name.strip()}
+    output_layers = net.getUnconnectedOutLayersNames()
+    blob = cv2.dnn.blobFromImage(frame, 1 / 255.0, (416, 416), swapRB=True, crop=False)
+    net.setInput(blob)
+    outputs = net.forward(output_layers)
+    threshold = float(os.getenv("CICLORUM_CONFIDENCE_THRESHOLD", "0.55"))
+    nms_threshold = float(os.getenv("CICLORUM_NMS_THRESHOLD", "0.45"))
+    detections = decode_yolo_detections(
+        outputs, labels, width, height,
+        confidence_threshold=threshold, nms_threshold=nms_threshold,
+    )
     elapsed = round(time.perf_counter() - started, 2)
     detected_count = len(detections)
-    mean_detection_confidence = (
-        round(float(np.mean([item["confidence"] for item in detections])), 2)
-        if detections else None
-    )
-    analyzed_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    quality = {
-        "width": width,
-        "height": height,
-        "blur_score": round(blur_score, 1),
-        "brightness": round(brightness, 1),
-    }
-
-    # No detections are ambiguous: the rack may be empty, or the model may have
-    # failed to recognize the scene. Never turn that ambiguity into full capacity.
-    if not detections:
-        return {
-            "location": location["name"],
-            "location_id": location["id"],
-            "available_estimate": None,
-            "capacity": int(location["capacity"]),
-            "detected_vehicles": 0,
-            "confidence": None,
-            "analyzed_at": analyzed_at,
-            "processing_seconds": elapsed,
-            "status": "uncertain",
-            "warning": (
-                "The model did not detect a bicycle or scooter. This does not prove the rack is empty; "
-                "no availability count was produced. Try a clearer photo or use a rider report."
-            ),
-            "image_quality": quality,
-        }
-
-    # This baseline assumes one detected vehicle occupies one rack position.
-    # It remains provisional until rack-specific tests validate that assumption.
-    occupied = min(detected_count, int(location["capacity"]))
+    confidence = round(float(np.mean([item["confidence"] for item in detections])), 2) if detections else None
+    capacity = location.get("capacity")
+    # Zero detections are not proof the rack is empty, and a count needs a measured capacity.
+    if not detections or capacity is None:
+        warning = (
+            "The model did not detect a bicycle or scooter, so no free-space count was made."
+            if not detections else
+            f"Detected {detected_count}. This rack has no measured capacity yet, so no free-space count was made."
+        )
+        available = None
+        status = "uncertain"
+    else:
+        occupied = min(detected_count, int(capacity))
+        available = max(0, int(capacity) - occupied)
+        status = "estimate"
+        warning = "Provisional estimate. One detected vehicle is counted as one occupied position."
     return {
         "location": location["name"],
         "location_id": location["id"],
-        "available_estimate": max(0, int(location["capacity"]) - occupied),
-        "capacity": int(location["capacity"]),
+        "available_estimate": available,
+        "capacity": None if capacity is None else int(capacity),
         "detected_vehicles": detected_count,
-        "confidence": mean_detection_confidence,
-        "analyzed_at": analyzed_at,
+        "confidence": confidence,
+        "analyzed_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "processing_seconds": elapsed,
-        "status": "estimate",
-        "warning": (
-            "Provisional photo-based estimate. One detected vehicle is treated as one occupied position; "
-            "multiple bikes per rail, missed objects, and overlapping detections can affect the count. "
-            "Availability can change before you arrive."
-        ),
-        "image_quality": quality,
-        "detections": detections,
+        "status": status,
+        "warning": warning,
+        "image_quality": {"width": width, "height": height, "blur_score": round(blur_score, 1), "brightness": round(brightness, 1)},
     }

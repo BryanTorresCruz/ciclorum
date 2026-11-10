@@ -9,7 +9,9 @@
 
 ## Sampling plan
 
-For each of three racks, collect repeated captures across empty, low, medium, and high occupancy; morning/afternoon light; front/oblique angles; and ordinary partial occlusion. Capture separate sessions on different times/days and phones if possible. The proposal's 100-photo minimum is a starting floor, not proof of sufficient model coverage. Record missing conditions rather than silently oversampling one easy condition.
+Collect repeated captures for the five racks in `data/locations.json`: `banco-popular-large-1`, `banco-popular-large-2`, `centro-small`, `biblioteca-izquierda-small`, and `biblioteca-derecha-large`. The triple serpentine rack is `biblioteca-derecha-large`. Cover empty, low, medium, and high occupancy; morning/afternoon light; front/oblique angles; and ordinary partial occlusion. Capture separate sessions on different times/days and phones if possible. The proposal's 100-photo minimum is a starting floor, not proof of sufficient model coverage. Record missing conditions rather than silently oversampling one easy condition.
+
+Put image files in `data/raw/` (this folder is gitignored) and the inventory CSV next to `data/labels/template.csv`. `rack_id` must match the location `id`. Leave `capacity` blank in the app until each rack's locking positions have been counted; the label sheet can record the count you used for that photo.
 
 ## Image-level label fields
 

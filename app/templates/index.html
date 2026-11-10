@@ -44,8 +44,8 @@
 
         <section class="workspace-grid">
           <div class="panel locations-panel" id="locations" tabindex="-1">
-            <div class="panel-heading"><div><div class="section-kicker">FIND A STATION</div><h2>Rack directory</h2></div><span class="count-pill" id="rack-count">03 STATIONS</span></div>
-            <p class="panel-intro">Browse configured stops. Verified locations and station photos will be added after the campus survey.</p>
+            <div class="panel-heading"><div><div class="section-kicker">FIND A STATION</div><h2>Rack directory</h2></div><span class="count-pill" id="rack-count">05 STATIONS</span></div>
+            <p class="panel-intro">Five racks around Centro and Biblioteca. Capacities are photo estimates.</p>
             <div class="location-list" id="location-list"><div class="loading-row">Loading supported locations…</div></div>
             <section class="report-history" aria-labelledby="history-title" aria-busy="false" id="report-history">
               <div class="history-heading"><h3 id="history-title">Recent reports</h3><button type="button" id="refresh-reports" class="history-refresh">Refresh</button></div>
@@ -56,7 +56,10 @@
               <ol id="history-list" class="history-list" tabindex="0" aria-label="Recent reports, newest first"></ol>
               <details class="report-guidance"><summary>Different counts or a mistake?</summary><p>The newest report appears in the directory. Counts can change as riders arrive or leave; recent reports are not independent verification. If you made a mistake, submit a new report with the corrected count and a recent photo. Previous reports stay in the history.</p></details>
             </section>
-            <div class="map-card map-pending" role="status"><span class="map-pending-icon" aria-hidden="true">⌖</span><div class="map-pending-copy"><span class="map-pending-kicker">CAMPUS MAP</span><strong>Map coming soon</strong><small>We’ll add verified station positions when the updated map is ready.</small></div><span class="map-pending-tag">PENDING</span></div>
+            <div class="campus-map">
+              <img src="{{ url_for('static', filename='images/campus-map.jpg') }}" alt="Illustrated map of the UPR Mayagüez campus. Numbered pins mark the five bicycle racks.">
+              <div id="map-pins"></div>
+            </div>
             <div class="privacy-note"><span>◈</span><p><b>Report photos aren’t stored.</b><br>Only the rack, count, and report time are saved.</p></div>
           </div>
 

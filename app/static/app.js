@@ -108,13 +108,16 @@
     loadHistory();
     const location = locations.find((item) => item.id === id);
     if (location) {
-      countInput.max = String(location.capacity);
-      countInput.placeholder = `0–${location.capacity} open positions`;
-      capacityHint.textContent = location.capacity_status === "confirmed"
-        ? `of ${location.capacity} positions`
-        : `of ${location.capacity} sample positions`;
-      if (Number(countInput.value) > location.capacity) countInput.value = "";
+      const limit = location.capacity == null ? 40 : location.capacity;
+      const range = capacityRange(location);
+      countInput.max = String(limit);
+      countInput.placeholder = range ? `About ${range} open positions` : "Open positions you can see";
+      capacityHint.textContent = range ? `of about ${range} positions` : "capacity not measured";
+      if (Number(countInput.value) > limit) countInput.value = "";
     }
+    document.querySelectorAll(".map-pin").forEach((pin) => {
+      pin.setAttribute("aria-pressed", String(pin.dataset.id === id));
+    });
     document.querySelectorAll(".location-row").forEach((row) => {
       row.classList.toggle("selected", row.dataset.id === id);
       row.setAttribute("aria-pressed", String(row.dataset.id === id));
@@ -139,10 +142,8 @@
       row.setAttribute("aria-pressed", String(index === 0));
       row.innerHTML = `<span class="station-photo"></span><span class="rack-info"><strong></strong><small class="station-meta"></small><span class="rack-latest">Waiting for first rider report</span></span><span class="rack-arrow" aria-hidden="true">›</span>`;
       row.querySelector(".rack-info strong").textContent = item.name;
-      const capacityLabel = item.capacity_status === "confirmed"
-        ? `${item.capacity} confirmed positions`
-        : `Sample capacity: ${item.capacity}`;
-      row.querySelector(".station-meta").textContent = `${item.area}  ·  ${capacityLabel}`;
+      const range = capacityRange(item);
+      row.querySelector(".station-meta").textContent = range ? `${item.area}  ·  about ${range}` : `${item.area}  ·  ${item.size}`;
       const photoFrame = row.querySelector(".station-photo");
       if (item.photo) {
         const photo = document.createElement("img");
@@ -158,8 +159,54 @@
       row.addEventListener("click", () => setLocation(item.id));
       list.append(row);
     });
+    renderMapPins();
     setLocation(items[0]?.id || "");
     loadReports();
+  }
+
+  function capacityRange(item) {
+    if (item.capacity_min != null && item.capacity_max != null) return `${item.capacity_min}–${item.capacity_max}`;
+    if (item.capacity != null) return String(item.capacity);
+    return "";
+  }
+
+  function mapPoint(lat, lng) {
+    // The campus drawing is not to scale. This frame keeps north/east order
+    // and places the Centro/Biblioteca cluster on the central buildings.
+    const west = -67.14155;
+    const east = -67.14078;
+    const south = 18.21020;
+    const north = 18.21138;
+    return {
+      x: 40 + ((lng - west) / (east - west)) * 22,
+      y: 32 + ((north - lat) / (north - south)) * 24,
+    };
+  }
+
+  function renderMapPins() {
+    const layer = document.querySelector("#map-pins");
+    if (!layer) return;
+    layer.replaceChildren();
+    const placed = [];
+    locations.forEach((item) => {
+      if (item.lat == null || item.lng == null) return;
+      const point = mapPoint(item.lat, item.lng);
+      placed.forEach((other) => {
+        if (Math.hypot(point.x - other.x, point.y - other.y) < 3.4) point.x += 3.4;
+      });
+      placed.push(point);
+      const pin = document.createElement("button");
+      pin.type = "button";
+      pin.className = "map-pin";
+      pin.style.left = `${point.x}%`;
+      pin.style.top = `${point.y}%`;
+      pin.dataset.id = item.id;
+      pin.textContent = String(item.number);
+      pin.title = item.name;
+      pin.setAttribute("aria-label", `${item.number}. ${item.name}`);
+      pin.addEventListener("click", () => setLocation(item.id));
+      layer.append(pin);
+    });
   }
 
   function ageLabel(minutes) {

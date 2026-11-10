@@ -36,7 +36,7 @@ These features still need hands-on checks with real phones, browser zoom, and sc
 
 Students can register with a name, email, and password, then sign in from the account page. Passwords are stored as one-way hashes in the local SQLite database. Visitors can choose **Continue as guest**; guest sessions are temporary and do not create a saved account. The app currently does not verify student email addresses, recover forgotten passwords, or link reports to a specific account. It is a local prototype, not a production identity service. A random session signing key is kept in the ignored `instance/session.secret` file; deployments should set `CICLORUM_SECRET_KEY` and enable `CICLORUM_COOKIE_SECURE=true` when served over HTTPS.
 
-By default the app uses three clearly marked sample locations and sample capacities. The directory accepts optional station reference photos: put approved images in `app/static/stations/`, then set each location's `photo` to a URL such as `/static/stations/north-rack.webp` and add useful `photo_alt` text in `data/locations.json`. Set `capacity_status` to `confirmed` only after the rack has been surveyed; otherwise keep it `sample`. Replace placeholder locations with campus-approved names, locations, and measured capacities before any campus pilot. Reports are stored on the machine running the app in `instance/ciclorum.sqlite`; this is a local pilot, not a multi-user hosted service. Do not commit identifiable images or model weights.
+`data/locations.json` lists five Centro and Biblioteca racks with the surveyed coordinates. The triple serpentine rack is Biblioteca Derecha Large. Capacities are photo estimates (`capacity_min`–`capacity_max`); `capacity` is the high end and is what the report form allows. Set `capacity_status` to `confirmed` after a rack is counted exactly. Optional directory photos go in `app/static/stations/`; set `photo` to `/static/stations/<filename>` and add `photo_alt`. Training photos do not go there. Put them in `data/raw/` and the label sheet in `data/labels/`, using each location `id` as `rack_id`. `data/raw/` is gitignored. Reports stay in `instance/ciclorum.sqlite` on the machine running the app.
 
 ## Computer vision setup
 
@@ -65,7 +65,7 @@ Use only campus-authorized rack photography. Crop to the rack; do not intentiona
 ## MVP limits
 
 - Community counts are entered by the rider. The experimental AI count is provisional and is withheld when the model detects no bicycle or scooter.
-- The bundled rack names/capacities are placeholders, not campus facts.
+- Rack capacities are photo ranges. The triple serpentine rack is Biblioteca Derecha Large.
 - The latest report can be stale; the default freshness window is a prototype setting.
 - The SQLite database is local to the server; accounts do not synchronize across computers. Student email verification, password recovery, moderation, and cloud synchronization are not implemented. Guest access is temporary.
 
