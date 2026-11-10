@@ -13,10 +13,13 @@
   const submit = document.querySelector("#submit-button");
   const toast = document.querySelector("#toast");
   let locations = [];
+  let allLocations = [];
+  const sectionSelect = document.querySelector("#section-select");
   let previewUrl = null;
   let selectedFile = null;
   let historyRequest = 0;
   let summaryRequest = 0;
+  let reportRequest = 0;
   const historyPanel = document.querySelector("#report-history");
   const historyList = document.querySelector("#history-list");
   const historyStatus = document.querySelector("#history-status");
@@ -38,6 +41,13 @@
   let analysisController = null;
   let analysisRequest = 0;
 
+  function rangeLabel(low, high) {
+    return low === high ? String(low) : `${low}–${high}`;
+  }
+  function rackCapacityLabel(rack) {
+    return rangeLabel(rack.capacity_min ?? rack.capacity, rack.capacity_max ?? rack.capacity);
+  }
+
   function resetBicycleCount() {
     if (adoptedEstimateValue !== null && countInput.value === adoptedEstimateValue) countInput.value = "";
     adoptedEstimateValue = null;
@@ -46,7 +56,7 @@
     document.querySelector("#detection-overlay").replaceChildren();
     ++analysisRequest;
     analysisController?.abort();
-    countButton.disabled = !selectedFile;
+    countButton.disabled = !selectedFile || !select.value;
     yoloStatus.textContent = "Choose a photo to count bicycles.";
   }
 
@@ -70,14 +80,23 @@
       if (requestId !== analysisRequest) return;
       if (!response.ok) throw new Error(payload.error || "Counting is unavailable. Try again or submit your own report.");
       availabilityEstimate = payload;
-      document.querySelector("#availability-rack").textContent = `${payload.location} · ${payload.capacity_status === "confirmed" ? "confirmed capacity" : "example capacity for testing"}`;
-      document.querySelector("#availability-free").textContent = payload.estimated_available_spaces;
-      document.querySelector("#availability-total").textContent = ` / ${payload.rack_capacity} spaces estimated free`;
-      document.querySelector("#availability-full-percent").textContent = `${payload.estimated_full_percent}% full (estimated)`;
-      document.querySelector("#availability-free-percent").textContent = `· ${payload.estimated_free_percent}% free`;
-      document.querySelector("#availability-meter").value = payload.estimated_full_percent;
-      document.querySelector("#availability-formula").textContent = `${payload.rack_capacity} total spaces − ${payload.detected_occupied_spaces} detected vehicles = ${payload.estimated_available_spaces} estimated free spaces${payload.over_capacity ? " (limited to zero)" : ""}.`;
+      const hasRange = payload.rack_capacity_min !== payload.rack_capacity_max;
+      const capacity = rangeLabel(payload.rack_capacity_min, payload.rack_capacity_max);
+      const free = rangeLabel(payload.estimated_available_spaces_min, payload.estimated_available_spaces_max);
+      const fullPercent = rangeLabel(payload.estimated_full_percent_min, payload.estimated_full_percent_max);
+      const freePercent = rangeLabel(payload.estimated_free_percent_min, payload.estimated_free_percent_max);
+      const capacityStatus = payload.capacity_status === "confirmed" ? "confirmed capacity" : payload.capacity_status === "estimated" ? "estimated capacity — pending measurement" : "example capacity for testing";
+      document.querySelector("#availability-rack").textContent = `${payload.location} · ${capacityStatus}`;
+      document.querySelector("#availability-free").textContent = free;
+      document.querySelector("#availability-total").textContent = ` / ${capacity} spaces estimated free`;
+      document.querySelector("#availability-full-percent").textContent = `${fullPercent}% full (estimated)`;
+      document.querySelector("#availability-free-percent").textContent = `· ${freePercent}% free`;
+      const meter = document.querySelector("#availability-meter");
+      meter.value = payload.estimated_full_percent;
+      meter.setAttribute("aria-valuetext", `${fullPercent}% full. ${hasRange ? "Bar shows the upper estimate." : ""}`);
+      document.querySelector("#availability-formula").textContent = `${capacity} total spaces − ${payload.detected_occupied_spaces} detected vehicles = ${free} estimated free spaces${payload.over_capacity ? " (limited to zero)" : ""}.`;
       document.querySelector("#availability-caution").textContent = payload.availability_warning;
+      document.querySelector("#use-availability-estimate").textContent = hasRange ? "Use the lower estimate in my report" : "Use this estimate in my report";
       availabilityCard.hidden = false;
       const overlay = document.querySelector("#detection-overlay");
       let bicycleLabel = 0;
@@ -91,12 +110,12 @@
         label.textContent = box.kind === "scooter" ? `S${++scooterLabel}` : String(++bicycleLabel);
         overlay.append(rect,label);
       });
-      yoloStatus.textContent = `AI estimate: YOLO detected ${payload.detected_bicycles} ${payload.detected_bicycles === 1 ? "bicycle" : "bicycles"} in the photo (${payload.processing_seconds}s). ${payload.estimated_available_spaces} of ${payload.rack_capacity} spaces estimated free at ${payload.location}, ${payload.estimated_full_percent}% full. ${payload.scan_info?.view_disagreement || payload.scan_info?.overlap_ambiguity ? "Different views gave conflicting or overlapping detections. Check the numbered boxes carefully. " : ""}${payload.detected_scooters === null ? "Electric scooter counting is unavailable with this model. " : `${payload.detected_scooters} scooters detected. `}${payload.warning}`;
+      yoloStatus.textContent = `AI estimate: YOLO detected ${payload.detected_bicycles} ${payload.detected_bicycles === 1 ? "bicycle" : "bicycles"} in the photo (${payload.processing_seconds}s). ${free} of ${capacity} spaces estimated free at ${payload.location}, ${fullPercent}% full. ${payload.scan_info?.view_disagreement || payload.scan_info?.overlap_ambiguity ? "Different views gave conflicting or overlapping detections. Check the numbered boxes carefully. " : ""}${payload.detected_scooters === null ? "Electric scooter counting is unavailable with this model. " : `${payload.detected_scooters} scooters detected. `}${payload.warning}`;
     } catch (error) {
       if (requestId === analysisRequest) yoloStatus.textContent = error.name === "AbortError" ? "Counting took too long. Try again or submit a rider report." : error.message;
     } finally {
       window.clearTimeout(timeout);
-      if (requestId === analysisRequest) countButton.disabled = !selectedFile;
+      if (requestId === analysisRequest) countButton.disabled = !selectedFile || !select.value;
     }
   }
   countButton.addEventListener("click", countBicycles);
@@ -219,21 +238,29 @@
 
   function setLocation(id) {
     if (id !== lastSelectedLocationId) {
+      ++reportRequest;
+      form.setAttribute("aria-busy", "false");
       countInput.value = "";
       result.hidden = true;
       lastSelectedLocationId = id;
     }
     select.value = id;
-    loadHistory();
-    if (selectedFile) countBicycles();
+    const valid = locations.some(item => item.id === id);
+    countInput.disabled = !valid;
+    zone.disabled = !valid;
+    submit.disabled = !valid;
+    historyPanel.hidden = !valid;
+    if (valid) loadHistory();
+    else resetBicycleCount();
+    if (valid && selectedFile) countBicycles();
     const location = locations.find((item) => item.id === id);
     if (location) {
-      countInput.max = String(location.capacity);
-      countInput.placeholder = `0–${location.capacity} open positions`;
+      countInput.max = String(location.capacity_max ?? location.capacity);
+      countInput.placeholder = `0–${location.capacity_max ?? location.capacity} open positions`;
       capacityHint.textContent = location.capacity_status === "confirmed"
-        ? `of ${location.capacity} positions`
-        : `of ${location.capacity} sample positions`;
-      if (Number(countInput.value) > location.capacity) countInput.value = "";
+        ? `of ${rackCapacityLabel(location)} positions`
+        : `of ${rackCapacityLabel(location)} ${location.capacity_status === "estimated" ? "estimated" : "sample"} positions`;
+      if (Number(countInput.value) > (location.capacity_max ?? location.capacity)) countInput.value = "";
     }
     document.querySelectorAll(".location-row").forEach((row) => {
       row.classList.toggle("selected", row.dataset.id === id);
@@ -243,25 +270,34 @@
 
   function renderLocations(items) {
     locations = items;
-    rackCount.textContent = `${String(items.length).padStart(2, "0")} STATIONS`;
+    rackCount.textContent = `${String(items.length).padStart(2, "0")} RACKS`;
     list.replaceChildren();
-    select.innerHTML = "";
+    select.innerHTML = sectionSelect.value ? (items.length ? '<option value="">Choose a rack…</option>' : '<option value="">No racks added for this location</option>') : '<option value="">Choose a campus location first</option>';
+    select.disabled = !items.length;
+    const sections = new Map();
     items.forEach((item, index) => {
       const option = document.createElement("option");
       option.value = item.id;
-      option.textContent = `${item.name} · ${item.capacity} spaces · ${item.area}`;
-      select.append(option);
+      option.textContent = `${item.name} · ${rackCapacityLabel(item)} spaces`;
+      const section = item.section || item.area;
+      if (!sections.has(section)) {
+        const group = document.createElement("optgroup");
+        group.label = section;
+        select.append(group);
+        sections.set(section, group);
+      }
+      sections.get(section).append(option);
 
       const row = document.createElement("button");
       row.type = "button";
-      row.className = `location-row${index === 0 ? " selected" : ""}`;
+      row.className = "location-row";
       row.dataset.id = item.id;
-      row.setAttribute("aria-pressed", String(index === 0));
+      row.setAttribute("aria-pressed", "false");
       row.innerHTML = `<span class="station-photo"></span><span class="rack-info"><strong></strong><small class="station-meta"></small><span class="rack-latest">Waiting for first rider report</span></span><span class="rack-arrow" aria-hidden="true">›</span>`;
       row.querySelector(".rack-info strong").textContent = item.name;
       const capacityLabel = item.capacity_status === "confirmed"
-        ? `${item.capacity} confirmed positions`
-        : `Sample capacity: ${item.capacity}`;
+        ? `${rackCapacityLabel(item)} confirmed positions`
+        : `${item.capacity_status === "estimated" ? "Estimated capacity" : "Sample capacity"}: ${rackCapacityLabel(item)} spaces`;
       row.querySelector(".station-meta").textContent = `${item.area}  ·  ${capacityLabel}`;
       const photoFrame = row.querySelector(".station-photo");
       if (item.photo) {
@@ -278,7 +314,13 @@
       row.addEventListener("click", () => setLocation(item.id));
       list.append(row);
     });
-    setLocation(items[0]?.id || "");
+    if (!items.length) {
+      const empty = document.createElement("p");
+      empty.className = "directory-empty";
+      empty.textContent = sectionSelect.value ? "Rack details for this location have not been added yet. Choose another campus location." : "Choose a campus location above to see its racks.";
+      list.append(empty);
+    }
+    setLocation("");
     loadReports();
   }
 
@@ -321,14 +363,56 @@
     }
   }
 
+  function chooseSection() {
+    ++historyRequest;
+    ++summaryRequest;
+    ++reportRequest;
+    form.setAttribute("aria-busy", "false");
+    closeLatestPhoto();
+    latestPhotoInfo = null;
+    photoButton.disabled = true;
+    historyPanel.setAttribute("aria-busy", "false");
+    historyList.replaceChildren();
+    selectedFile = null;
+    input.value = "";
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = null;
+    preview.removeAttribute("src");
+    previewWrap.hidden = true;
+    photoError.hidden = true;
+    zone.removeAttribute("aria-invalid");
+    document.querySelector("#file-title").textContent = "Drop a rack photo here";
+    document.querySelector("#file-help").textContent = "or browse files from your device";
+    resetBicycleCount();
+    const name = sectionSelect.value;
+    const filtered = allLocations.filter(rack => (rack.section || rack.area) === name);
+    document.querySelector("#section-racks-title").textContent = name ? `2. Racks at ${name}` : "2. Select a rack";
+    document.querySelector("#section-status").textContent = !name ? "Choose a campus location to start." : filtered.length ? `${filtered.length} racks available at ${name}. Select a rack to see reports and scan a photo.` : `Rack details for ${name} are pending.`;
+    renderLocations(filtered);
+    if (!name) rackCount.textContent = "SELECT A PLACE";
+  }
+  sectionSelect.addEventListener("change", chooseSection);
+
   async function loadLocations() {
     try {
-      const response = await fetch("/api/locations");
-      if (!response.ok) throw new Error("Location service unavailable");
-      renderLocations(await response.json());
+      const [racksResponse, sectionsResponse] = await Promise.all([fetch("/api/locations"), fetch("/api/sections")]);
+      if (!racksResponse.ok || !sectionsResponse.ok) throw new Error("Location service unavailable");
+      allLocations = await racksResponse.json();
+      const sections = await sectionsResponse.json();
+      sectionSelect.innerHTML = '<option value="">Choose a campus location…</option>';
+      sections.forEach(section => {
+        const option = document.createElement("option");
+        option.value = section.name;
+        option.textContent = `${section.name}${section.rack_count ? ` · ${section.rack_count} racks` : " · racks pending"}`;
+        sectionSelect.append(option);
+      });
+      sectionSelect.disabled = false;
+      chooseSection();
     } catch (error) {
-      list.innerHTML = '<div class="loading-row">Rack locations could not be loaded. Refresh to try again.</div>';
+      list.innerHTML = '<div class="loading-row">Campus locations could not be loaded. Refresh to try again.</div>';
+      document.querySelector("#section-status").textContent = "Campus locations unavailable. Refresh to try again.";
       select.innerHTML = '<option value="">Locations unavailable</option>';
+      select.disabled = true;
     }
   }
 
@@ -410,6 +494,7 @@
       else showPhotoError("Add a rack photo to continue.");
       return;
     }
+    const reportRequestId = ++reportRequest;
     form.setAttribute("aria-busy", "true");
     submit.disabled = true;
     submit.querySelector("span:first-child").textContent = "Checking the photo…";
@@ -419,6 +504,7 @@
       reportData.set("photo", selectedFile);
       const response = await fetch("/api/report", { method: "POST", body: reportData });
       const payload = await response.json();
+      if (reportRequestId !== reportRequest) return;
       result.classList.toggle("error", !response.ok);
       if (!response.ok) {
         result.innerHTML = "<h3>We couldn't save your report</h3><p></p>";
@@ -431,12 +517,14 @@
         await Promise.all([loadReports(), loadHistory()]);
       }
     } catch (error) {
+      if (reportRequestId !== reportRequest) return;
       result.classList.add("error");
       result.innerHTML = "<h3>Connection issue</h3><p>We couldn't reach the reporting service. Check your connection and try again.</p>";
     } finally {
+      if (reportRequestId !== reportRequest) return;
       form.setAttribute("aria-busy", "false");
       result.hidden = false;
-      submit.disabled = false;
+      submit.disabled = !select.value;
       submit.querySelector("span:first-child").textContent = "Share this report";
       result.focus({ preventScroll: true });
       result.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });

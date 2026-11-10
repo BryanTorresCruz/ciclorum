@@ -8,6 +8,7 @@ from app.services import (
     analyze_upload,
     create_user,
     get_locations,
+    get_sections,
     get_latest_reports,
     get_report_history,
     get_latest_report_photo,
@@ -112,6 +113,11 @@ def guest_login():
 def logout():
     session.clear()
     return redirect(url_for("api.home"))
+
+
+@api.get("/api/sections")
+def sections():
+    return jsonify(get_sections())
 
 
 @api.get("/api/locations")

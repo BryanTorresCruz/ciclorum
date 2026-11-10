@@ -9,7 +9,7 @@ import unittest
 
 from werkzeug.datastructures import FileStorage
 
-from app.services import analyze_upload
+from app.services import analyze_upload, get_locations
 
 
 @unittest.skipUnless(os.getenv('CICLORUM_TEST_PHOTO_DIR'), 'Local photo fixtures not configured')
@@ -18,7 +18,7 @@ class LocalScanRegressions(unittest.TestCase):
         path = Path(os.environ['CICLORUM_TEST_PHOTO_DIR']) / f'WhatsApp Image 2026-11-06 at {timestamp} PM.jpeg'
         for mode in ('standard', 'detailed'):
             with self.subTest(mode=mode), path.open('rb') as photo:
-                result = analyze_upload(FileStorage(stream=photo, filename='rack.jpeg'), 'test-rack-1', mode)
+                result = analyze_upload(FileStorage(stream=photo, filename='rack.jpeg'), get_locations()[0]['id'], mode)
             self.assertEqual(result['detected_bicycles'], expected)
             self.assertEqual(len(result['detections']), expected)
             self.assertTrue(result['review_required'])

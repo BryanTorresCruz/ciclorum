@@ -12,11 +12,15 @@ from flask import Flask
 from werkzeug.datastructures import FileStorage
 
 from app.routes import api
+from tests.fixtures import TEST_LOCATIONS
 from app.services import blur_report_photo, get_report_history, initialize_report_store, submit_report
 
 
 class ReportPrivacyTests(unittest.TestCase):
     def setUp(self):
+        locations_patch = patch('app.services.get_locations', return_value=TEST_LOCATIONS)
+        locations_patch.start()
+        self.addCleanup(locations_patch.stop)
         test_work = Path(__file__).resolve().parents[1] / "work"
         test_work.mkdir(exist_ok=True)
         self.folder = tempfile.TemporaryDirectory(dir=test_work)

@@ -7,10 +7,14 @@ import numpy as np
 from flask import Flask
 
 from app.routes import api
+from tests.fixtures import TEST_LOCATIONS
 
 
 class BicycleCountingTests(unittest.TestCase):
     def setUp(self):
+        locations_patch = patch('app.services.get_locations', return_value=TEST_LOCATIONS)
+        locations_patch.start()
+        self.addCleanup(locations_patch.stop)
         app = Flask(__name__)
         app.register_blueprint(api)
         self.client = app.test_client()

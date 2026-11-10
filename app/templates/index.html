@@ -44,10 +44,14 @@
 
         <section class="workspace-grid">
           <div class="panel locations-panel" id="locations" tabindex="-1">
-            <div class="panel-heading"><div><div class="section-kicker">FIND A STATION</div><h2>Rack directory</h2></div><span class="count-pill" id="rack-count">03 STATIONS</span></div>
-            <p class="panel-intro">These three fictional racks are for photo-scanning tests only: Rack #1 has 8 spaces, Rack #2 has 16, and Rack #3 has 9. They do not represent actual campus racks.</p>
+            <div class="panel-heading"><div><div class="section-kicker">FIND A STATION</div><h2>Find a campus rack</h2></div><span class="count-pill" id="rack-count">SELECT A PLACE</span></div>
+            <p class="panel-intro">Choose a campus location, then select one of its racks.</p>
+            <label class="field-label" for="section-select">1. Campus location</label>
+            <div class="select-wrap"><select id="section-select" aria-describedby="section-status" disabled><option value="">Loading campus locations…</option></select></div>
+            <p id="section-status" class="section-status" role="status">Loading campus locations…</p>
+            <h3 class="section-racks-title" id="section-racks-title">2. Select a rack</h3>
             <div class="location-list" id="location-list"><div class="loading-row">Loading supported locations…</div></div>
-            <section class="report-history" aria-labelledby="history-title" aria-busy="false" id="report-history">
+            <section class="report-history" aria-labelledby="history-title" aria-busy="false" id="report-history" hidden>
               <div class="history-heading"><h3 id="history-title">Recent reports</h3><button type="button" id="refresh-reports" class="history-refresh">Refresh</button></div>
               <p id="history-location"></p>
               <p class="history-rule" id="history-rule">Choose a station to see its report history.</p>
@@ -67,15 +71,15 @@
 
           <div class="panel upload-panel" id="share">
             <div class="panel-heading upload-heading"><div><div class="section-kicker">COMMUNITY SNAPSHOT</div><h2 id="share-title" tabindex="-1">Share rack status</h2></div><span class="step-mark">MVP <i>·</i> 01</span></div>
-            <p class="panel-intro">Add a recent photo and count the open rack positions you can see.</p>
+            <p class="panel-intro">Choose a campus location and rack first, then add a recent photo and count the open positions you can see.</p>
             <form id="analyze-form" aria-labelledby="share-title">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-              <label class="field-label" for="location-select">Selected location</label>
-              <div class="select-wrap"><span class="select-pin">⌖</span><select id="location-select" name="location_id" required><option value="">Loading locations…</option></select><span class="select-arrow">⌄</span></div>
+              <label class="field-label" for="location-select">Selected rack</label>
+              <div class="select-wrap"><span class="select-pin">⌖</span><select id="location-select" name="location_id" required disabled><option value="">Loading locations…</option></select><span class="select-arrow">⌄</span></div>
               <label class="field-label count-label" for="available-spaces">How many positions are free?</label>
-              <div class="number-wrap"><span class="number-icon">＋</span><input id="available-spaces" aria-describedby="capacity-hint" name="available_spaces" type="number" min="0" step="1" inputmode="numeric" placeholder="Count the open positions" required><span class="number-suffix" id="capacity-hint">of rack capacity</span></div>
+              <div class="number-wrap"><span class="number-icon">＋</span><input id="available-spaces" aria-describedby="capacity-hint" name="available_spaces" type="number" min="0" step="1" inputmode="numeric" placeholder="Count the open positions" required disabled><span class="number-suffix" id="capacity-hint">of rack capacity</span></div>
               <input id="photo-input" type="file" name="photo" accept="image/jpeg,image/png,image/webp" hidden>
-              <button class="upload-zone" id="upload-zone" type="button" aria-describedby="photo-requirements photo-error">
+              <button class="upload-zone" id="upload-zone" type="button" disabled aria-describedby="photo-requirements photo-error">
                 <span class="upload-symbol"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 31v7a3 3 0 0 0 3 3h26a3 3 0 0 0 3-3v-7M24 32V7m0 0-9 9m9-9 9 9"/></svg></span>
                 <span class="upload-title" id="file-title">Drop a rack photo here</span><span class="upload-help" id="file-help">or <span>browse files</span> from your device</span>
                 <span class="file-meta" id="photo-requirements">JPG, PNG or WEBP <i>·</i> MAX 10 MB</span>
@@ -103,7 +107,7 @@
                 </section>
               </section>
               <div class="photo-tips" id="photo-tips"><span class="tip-icon">✧</span><span>Frame the full rack in good light. The original is processed in memory. Only a subtly blurred copy is saved for others to view. People and sensitive details may remain recognizable.</span></div>
-              <button class="submit-button" type="submit" id="submit-button"><span>Share this report</span><span class="button-arrow">→</span></button>
+              <button class="submit-button" type="submit" id="submit-button" disabled><span>Share this report</span><span class="button-arrow">→</span></button>
             </form>
             <div id="result-card" class="result-card" hidden tabindex="-1" role="region" aria-label="Report submission result"></div>
             <div class="estimate-foot"><span class="clock-icon">◷</span>Reported free positions are rider estimates. YOLO bicycle counts are not verified availability.</div>

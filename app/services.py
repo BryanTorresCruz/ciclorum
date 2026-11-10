@@ -24,6 +24,14 @@ def get_locations():
         return json.load(file)
 
 
+def get_sections():
+    with (ROOT / "data" / "sections.json").open(encoding="utf-8") as file:
+        configured = json.load(file)
+    names = list(dict.fromkeys([item["name"] for item in configured] + [rack.get("section", rack["area"]) for rack in get_locations()]))
+    racks = get_locations()
+    return [{"name": name, "rack_count": sum(rack.get("section", rack["area"]) == name for rack in racks)} for name in names]
+
+
 def initialize_report_store(database):
     Path(database).parent.mkdir(parents=True, exist_ok=True)
     with closing(sqlite3.connect(database)) as connection, connection:
@@ -166,9 +174,9 @@ def submit_report(upload, location_id, available_spaces, database):
         available = int(available_spaces)
     except (TypeError, ValueError):
         raise ValueError("Enter the number of free rack positions you saw.")
-    capacity = int(location["capacity"])
+    capacity = int(location.get("capacity_max", location["capacity"]))
     if available < 0 or available > capacity:
-        raise ValueError(f"Enter a number from 0 to {capacity} for this sample rack.")
+        raise ValueError(f"Enter a number from 0 to {capacity} for this rack.")
 
     frame, _raw = _read_and_check_image(upload)
     # Process the original only in memory. Persist only the obscured derivative.
@@ -246,27 +254,43 @@ def _read_and_check_image(upload):
 
 
 def estimate_rack_availability(location, bicycles, scooters=None):
-    """Prototype assumption: each detected bike/supported scooter uses one space."""
-    capacity = int(location["capacity"])
-    if capacity <= 0:
-        raise ValueError("This rack needs a positive capacity before estimating availability.")
+    """Preserve capacity uncertainty; offer the lower free-space estimate for review."""
+    capacity_min = int(location.get("capacity_min", location["capacity"]))
+    capacity_max = int(location.get("capacity_max", location["capacity"]))
+    if capacity_min <= 0 or capacity_max < capacity_min:
+        raise ValueError("This rack needs a valid positive capacity before estimating availability.")
     occupied = bicycles + (scooters if scooters is not None else 0)
-    full_percent = round(min(capacity, occupied) / capacity * 100, 1)
+    available_min = max(0, capacity_min - occupied)
+    available_max = max(0, capacity_max - occupied)
+    full_min = round(min(capacity_max, occupied) / capacity_max * 100, 1)
+    full_max = round(min(capacity_min, occupied) / capacity_min * 100, 1)
     notes = ["Assumes one detected vehicle uses one space. Review the photo before sharing."]
+    if capacity_min != capacity_max:
+        notes.append(f"Rack capacity is estimated at {capacity_min}–{capacity_max} spaces; free spaces and percentages are shown as ranges. The report button uses the lower free-space estimate.")
     if occupied == 0:
         notes.append("No vehicles were detected; this does not confirm the rack is empty.")
-    if occupied > capacity:
+    if occupied > capacity_max:
         notes.append("Detections exceed capacity. Check the rack selection and numbered boxes.")
+    elif occupied > capacity_min:
+        notes.append("Detections exceed the lower capacity estimate; confirm the rack's actual capacity.")
     if scooters is None:
         notes.append("Scooters are not included because this model cannot count them.")
     return {
-        "rack_capacity": capacity,
+        "rack_capacity": capacity_max,
+        "rack_capacity_min": capacity_min,
+        "rack_capacity_max": capacity_max,
         "capacity_status": location.get("capacity_status", "sample"),
         "detected_occupied_spaces": occupied,
-        "estimated_available_spaces": max(0, capacity - occupied),
-        "estimated_full_percent": full_percent,
-        "estimated_free_percent": round(100 - full_percent, 1),
-        "over_capacity": occupied > capacity,
+        "estimated_available_spaces": available_min,
+        "estimated_available_spaces_min": available_min,
+        "estimated_available_spaces_max": available_max,
+        "estimated_full_percent": full_max,
+        "estimated_full_percent_min": full_min,
+        "estimated_full_percent_max": full_max,
+        "estimated_free_percent": round(100 - full_max, 1),
+        "estimated_free_percent_min": round(100 - full_max, 1),
+        "estimated_free_percent_max": round(100 - full_min, 1),
+        "over_capacity": occupied > capacity_max,
         "availability_warning": " ".join(notes),
     }
 

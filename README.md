@@ -16,6 +16,12 @@ The MVP includes a responsive web app, local SQLite report history, photo and co
 4. Start the app with `python run.py`.
 5. Open `http://127.0.0.1:5000`.
 
+## Choosing a campus location
+
+Start by choosing a campus location, then a rack belonging to it. The directory currently has eight Centro de Estudiante racks. Edificio de Ingeniería is listed as pending until its rack details are supplied; it has no fabricated rack entries. Pending locations show an empty state and disable report uploads/scanning. Changing locations clears the selected rack, photo, count, history, and previous estimate, and ignores stale responses from earlier scans. The rack must be selected explicitly before reporting or scanning.
+
+Location options are configured in `data/sections.json` and combined with sections present in `data/locations.json`, so additional real rack sections appear automatically. The available rack count is computed by `/api/sections`.
+
 ## Judging rider reports
 
 Station cards label the latest report as Fresh, Outdated, or No reports. Freshness uses each station's configured `freshness_minutes` window (currently 30 minutes), not a confidence score. Selecting a station shows its last 10 reports, newest first, with local submission times. The page refreshes reports every minute while visible and offers a manual Refresh button. A failed refresh is shown explicitly.
@@ -24,7 +30,7 @@ The newest submission supplies the directory count. To correct a mistake, submit
 
 ## Photo-based space estimates
 
-Each successful scan shows the selected rack's capacity, detected vehicles, and **estimated free spaces = max(0, capacity - detected vehicles)**. The fictional racks have capacities 8, 16, and 9, so two detected bikes produce estimates of 6, 14, and 7 free spaces respectively. The card also shows an estimated percentage full and free, rounded to one decimal place, with an occupancy meter: two detected bikes in eight spaces means 25% full and 75% free. Percentages stay within 0–100%; over-capacity detections still trigger a warning. This assumes each detected vehicle occupies one rack position; it does not inspect the geometry of individual spaces. Bikes outside the rack, missed detections, multiple bikes per rail, and unsupported scooters can make the estimate wrong.
+Each successful scan shows the selected rack's capacity, detected vehicles, and **estimated free spaces = max(0, capacity - detected vehicles)**. For the current estimated capacities, two detected bikes yield 6–7 free spaces on a small rack or 16–18 on a large rack. Free/full percentages are also ranges: a small rack with two detected bikes is estimated 22.2–25% full. The meter shows the upper occupancy estimate, and the report button copies the lower free-space estimate for review. The card also shows an estimated percentage full and free, rounded to one decimal place, with an occupancy meter: two detected bikes in eight spaces means 25% full and 75% free. Percentages stay within 0–100%; over-capacity detections still trigger a warning. This assumes each detected vehicle occupies one rack position; it does not inspect the geometry of individual spaces. Bikes outside the rack, missed detections, multiple bikes per rail, and unsupported scooters can make the estimate wrong.
 
 Supported scooter detections are included separately; when the installed model cannot count scooters, the UI states they are excluded. Zero detections are not proof that the rack is empty. Over-capacity detections are flagged and the estimate stops at zero. Selecting a different rack clears the previous estimate while the new scan runs. **Use this estimate in my report** copies the number into the editable report field; scanning does not publish a report.
 
@@ -48,7 +54,7 @@ These features still need hands-on checks with real phones, browser zoom, and sc
 
 Students can register with a name, email, and password, then sign in from the account page. Passwords are stored as one-way hashes in the local SQLite database. Visitors can choose **Continue as guest**; guest sessions are temporary and do not create a saved account. The app currently does not verify student email addresses, recover forgotten passwords, or link reports to a specific account. It is a local prototype, not a production identity service. A random session signing key is kept in the ignored `instance/session.secret` file; deployments should set `CICLORUM_SECRET_KEY` and enable `CICLORUM_COOKIE_SECURE=true` when served over HTTPS.
 
-The app currently uses three fictional photo-testing racks: Test Rack #1 has 8 spaces (`test-rack-1`), Test Rack #2 has 16 (`test-rack-2`), and Test Rack #3 has 9 (`test-rack-3`). Select a rack, upload a photo, and compare the YOLO bicycle count against what you can see. These examples do not represent actual campus racks. Their distinct IDs keep earlier placeholder reports out of the testing history. The directory accepts optional station reference photos: put approved images in `app/static/stations/`, then set each location's `photo` to a URL such as `/static/stations/north-rack.webp` and add useful `photo_alt` text in `data/locations.json`. Set `capacity_status` to `confirmed` only after the rack has been surveyed; otherwise keep it `sample`. Replace placeholder locations with campus-approved names, locations, and measured capacities before any campus pilot. Reports are stored on the machine running the app in `instance/ciclorum.sqlite`; this is a local pilot, not a multi-user hosted service. Do not commit identifiable images or model weights.
+The directory lists eight racks under **Centro de Estudiante**: Banco Popular Large #1 and #2, Centro Centro Small, Biblioteca Izquierda Small, Biblioteca Derecha Large, and three separate Biblioteca Derecha Small racks (#1–#3). Small capacities are estimated at 8–9 spaces and large at 18–20, pending measurement. The prior fictional test racks are no longer listed. Historical test reports remain in local storage but are not attached to the new rack IDs. The directory accepts optional station reference photos: put approved images in `app/static/stations/`, then set each location's `photo` to a URL such as `/static/stations/north-rack.webp` and add useful `photo_alt` text in `data/locations.json`. Set `capacity_status` to `confirmed` only after the rack has been surveyed; otherwise use `estimated` with `capacity_min` and `capacity_max`. Replace placeholder locations with campus-approved names, locations, and measured capacities before any campus pilot. Reports are stored on the machine running the app in `instance/ciclorum.sqlite`; this is a local pilot, not a multi-user hosted service. Do not commit identifiable images or model weights.
 
 ## Computer vision setup
 
@@ -81,7 +87,7 @@ Use only campus-authorized rack photography. Crop to the rack; do not intentiona
 ## MVP limits
 
 - Free positions are entered by the rider. YOLO counts visible bicycles separately; it does not verify free spaces.
-- The bundled rack names/capacities are placeholders, not campus facts.
+- Rack names are supplied by the team; capacities remain estimated ranges until measured.
 - The latest report can be stale; the default freshness window is a prototype setting.
 - The SQLite database is local to the server; accounts do not synchronize across computers. Student email verification, password recovery, moderation, and cloud synchronization are not implemented. Guest access is temporary.
 
