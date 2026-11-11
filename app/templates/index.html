@@ -35,61 +35,94 @@
       <main class="main-content" id="find" tabindex="-1">
         <header class="topbar"><div class="breadcrumb">Campus <span>/</span> Bike parking</div><div class="top-actions"><span class="live-tag"><i></i> RIDER-REPORTED SNAPSHOTS</span><a class="account-link" href="{{ url_for('api.account') }}" aria-label="Account: {{ account_name }} ({{ account_type }})"><span class="avatar">{{ account_name[:1]|upper if account_type == 'student' else 'G' }}</span><span class="account-link-label">{{ account_name if account_type == 'student' else 'Guest' }}</span></a></div></header>
         <section class="hero">
-          <div class="hero-copy"><div class="eyebrow"><span class="eyebrow-line"></span>YOUR RIDE, YOUR ROUTE</div><h1>Find your next<br><em>open rack.</em></h1><p>Share a recent rack photo and what you saw. The latest rider report helps everyone plan while we build automated counting.</p><a class="text-link" href="#how">How reports work <span>↗</span></a></div>
+          <div class="hero-copy"><div class="eyebrow"><span class="eyebrow-line"></span>YOUR RIDE, YOUR ROUTE</div><h1>Find your next<br><em>open rack.</em></h1><p>Share a recent rack photo and what you saw. The latest rider report helps everyone plan with an optional YOLO bicycle count to help you review the photo.</p><a class="text-link" href="#how">How reports work <span>↗</span></a></div>
           <div class="hero-art rum-hero">
             <div class="rum-hero-copy" lang="es"><span class="rum-hero-campus">UPR MAYAGÜEZ</span><p>Muévete con<br><strong>orgullo colegial.</strong></p><span class="rum-hero-caption">CicloRUM · Hecho para el Colegio</span></div>
             <img class="rum-hero-mascot" src="{{ url_for('static', filename='images/ciclorum-mascot.png') }}" alt="Bulldog del RUM con su camiseta verde" width="5600" height="7000" decoding="async">
           </div>
         </section>
 
+        <section class="campus-map-section" aria-labelledby="campus-map-title">
+          <div class="campus-map-heading"><div><div class="section-kicker">EXPLORE CAMPUS</div><h2 id="campus-map-title">Choose a location on the map</h2></div><a class="text-link" href="{{ url_for('static', filename='images/campus-map.png') }}" target="_blank" rel="noopener">Open full-size map <span aria-hidden="true">↗</span></a></div>
+          <p id="campus-map-help">Press the highlighted Centro de Estudiantes area to see its racks. More locations will be added later. You can also use the location dropdown below.</p>
+          <div class="campus-map-frame">
+            <img src="{{ url_for('static', filename='images/campus-map.png') }}" alt="Campus overview map with Centro de Estudiantes highlighted toward the lower right" width="1578" height="996" decoding="async">
+            <button id="map-centro" class="campus-map-hotspot" type="button" disabled aria-label="Centro de Estudiantes: show its racks" aria-controls="locations" aria-describedby="campus-map-help" aria-pressed="false"><span class="map-hotspot-label">View racks <span aria-hidden="true">↘</span></span></button>
+          </div>
+        </section>
+
         <section class="workspace-grid">
           <div class="panel locations-panel" id="locations" tabindex="-1">
-            <div class="panel-heading"><div><div class="section-kicker">FIND A STATION</div><h2>Rack directory</h2></div><span class="count-pill" id="rack-count">05 STATIONS</span></div>
-            <p class="panel-intro">Five racks around Centro and Biblioteca. Capacities are photo estimates.</p>
+            <div class="panel-heading"><div><div class="section-kicker">FIND A STATION</div><h2>Find a campus rack</h2></div><span class="count-pill" id="rack-count">SELECT A PLACE</span></div>
+            <p class="panel-intro">Choose a campus location, then select one of its racks.</p>
+            <label class="field-label" for="section-select">1. Campus location</label>
+            <div class="select-wrap"><select id="section-select" aria-describedby="section-status" disabled><option value="">Loading campus locations…</option></select></div>
+            <p id="section-status" class="section-status" role="status">Loading campus locations…</p>
+            <h3 class="section-racks-title" id="section-racks-title" tabindex="-1">2. Select a rack</h3>
             <div class="location-list" id="location-list"><div class="loading-row">Loading supported locations…</div></div>
-            <section class="report-history" aria-labelledby="history-title" aria-busy="false" id="report-history">
+            <section class="report-history" aria-labelledby="history-title" aria-busy="false" id="report-history" hidden>
               <div class="history-heading"><h3 id="history-title">Recent reports</h3><button type="button" id="refresh-reports" class="history-refresh">Refresh</button></div>
               <p id="history-location"></p>
               <p class="history-rule" id="history-rule">Choose a station to see its report history.</p>
               <p id="history-status" role="status"></p>
               <label class="refresh-preference"><input id="auto-refresh" type="checkbox" checked> Update reports automatically every minute</label>
+              <div class="latest-photo-panel">
+                <button type="button" id="view-latest-photo" class="history-refresh" disabled aria-expanded="false" aria-controls="latest-photo-view">View latest blurred photo</button>
+                <p id="latest-photo-status" role="status">Choose a station to check for a photo.</p>
+                <figure id="latest-photo-view" hidden><img id="latest-report-photo" alt="Subtly blurred photo from the latest station report"><figcaption id="latest-photo-caption"></figcaption></figure>
+              </div>
               <ol id="history-list" class="history-list" tabindex="0" aria-label="Recent reports, newest first"></ol>
               <details class="report-guidance"><summary>Different counts or a mistake?</summary><p>The newest report appears in the directory. Counts can change as riders arrive or leave; recent reports are not independent verification. If you made a mistake, submit a new report with the corrected count and a recent photo. Previous reports stay in the history.</p></details>
             </section>
-            <div class="campus-map">
-              <img src="{{ url_for('static', filename='images/campus-map.jpg') }}" alt="Illustrated map of the UPR Mayagüez campus. Numbered pins mark the five bicycle racks.">
-              <div id="map-pins"></div>
-            </div>
-            <div class="privacy-note"><span>◈</span><p><b>Report photos aren’t stored.</b><br>Only the rack, count, and report time are saved.</p></div>
+
+            <div class="privacy-note"><span>◈</span><p><b>Original report photos aren’t saved.</b><br>Only a subtly blurred copy of the latest photo is kept for each station.</p></div>
           </div>
 
           <div class="panel upload-panel" id="share">
             <div class="panel-heading upload-heading"><div><div class="section-kicker">COMMUNITY SNAPSHOT</div><h2 id="share-title" tabindex="-1">Share rack status</h2></div><span class="step-mark">MVP <i>·</i> 01</span></div>
-            <p class="panel-intro">Add a recent photo and count the open rack positions you can see.</p>
+            <p class="panel-intro">Choose a campus location and rack first, then add a recent photo and count the open positions you can see.</p>
             <form id="analyze-form" aria-labelledby="share-title">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-              <label class="field-label" for="location-select">Selected location</label>
-              <div class="select-wrap"><span class="select-pin">⌖</span><select id="location-select" name="location_id" required><option value="">Loading locations…</option></select><span class="select-arrow">⌄</span></div>
+              <label class="field-label" for="location-select">Selected rack</label>
+              <div class="select-wrap"><span class="select-pin">⌖</span><select id="location-select" name="location_id" required disabled><option value="">Loading locations…</option></select><span class="select-arrow">⌄</span></div>
               <label class="field-label count-label" for="available-spaces">How many positions are free?</label>
-              <div class="number-wrap"><span class="number-icon">＋</span><input id="available-spaces" aria-describedby="capacity-hint" name="available_spaces" type="number" min="0" step="1" inputmode="numeric" placeholder="Count the open positions" required><span class="number-suffix" id="capacity-hint">of rack capacity</span></div>
+              <div class="number-wrap"><span class="number-icon">＋</span><input id="available-spaces" aria-describedby="capacity-hint" name="available_spaces" type="number" min="0" step="1" inputmode="numeric" placeholder="Count the open positions" required disabled><span class="number-suffix" id="capacity-hint">of rack capacity</span></div>
               <input id="photo-input" type="file" name="photo" accept="image/jpeg,image/png,image/webp" hidden>
-              <button class="upload-zone" id="upload-zone" type="button" aria-describedby="photo-requirements photo-error">
+              <button class="upload-zone" id="upload-zone" type="button" disabled aria-describedby="photo-requirements photo-error">
                 <span class="upload-symbol"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 31v7a3 3 0 0 0 3 3h26a3 3 0 0 0 3-3v-7M24 32V7m0 0-9 9m9-9 9 9"/></svg></span>
                 <span class="upload-title" id="file-title">Drop a rack photo here</span><span class="upload-help" id="file-help">or <span>browse files</span> from your device</span>
                 <span class="file-meta" id="photo-requirements">JPG, PNG or WEBP <i>·</i> MAX 10 MB</span>
               </button>
               <p id="photo-error" class="field-error" role="alert" hidden></p>
-              <div id="preview-wrap" class="preview-wrap" hidden><img id="photo-preview" alt="Selected rack photo preview"><div class="preview-caption"><span id="preview-name"></span><button type="button" id="remove-photo" aria-label="Remove photo">×</button></div></div>
-              <div class="photo-tips" id="photo-tips"><span class="tip-icon">✧</span><span>Frame the full rack in good light. Photos are checked in memory and never saved.</span></div>
-              <button class="submit-button" type="submit" id="submit-button"><span>Share my rider report</span><span class="button-arrow">→</span></button>
-              <button class="submit-button ai-analysis-button" type="button" id="analyze-ai-button" aria-describedby="ai-analysis-note"><span>Estimate with computer vision</span><span class="button-arrow">✦</span></button>
-              <p class="ai-analysis-note" id="ai-analysis-note">AI analysis requires a trained campus model. If one is not configured, no automated count will be shown.</p>
+              <div id="preview-wrap" class="preview-wrap" hidden><div class="detection-preview"><img id="photo-preview" alt="Selected rack photo preview"><svg id="detection-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"></svg></div><div class="preview-caption"><span id="preview-name"></span><button type="button" id="remove-photo" aria-label="Remove photo">×</button></div></div>
+              <section class="yolo-panel" aria-labelledby="yolo-title">
+                <h3 id="yolo-title">Bicycle count</h3>
+                <p>YOLO suggests a count and highlights the bicycles it found. Check for missed bikes, especially small electric bikes and overlapping frames. Frame only the selected rack. Review the result and enter the free positions you see above.</p>
+                <label class="field-label" for="scan-mode">Scan detail</label>
+                <select id="scan-mode" class="scan-mode"><option value="detailed" selected>Detailed · side views and overlapping bikes</option><option value="standard">Standard · faster scan</option></select>
+                <p class="scan-help">Detailed scans compare seven views and can take several seconds. Scooters are counted separately only when the installed model supports them.</p>
+                <button type="button" id="count-bicycles" class="history-refresh" disabled>Count bicycles again</button>
+                <p id="yolo-status" role="status" aria-live="polite">Choose a photo to count bicycles.</p>
+                <section id="scan-availability" class="scan-availability" hidden aria-labelledby="availability-title">
+                  <h4 id="availability-title">Estimated available spaces</h4>
+                  <p id="availability-rack" class="availability-rack"></p>
+                  <p class="availability-value"><strong id="availability-free"></strong><span id="availability-total"></span></p>
+                  <p class="availability-percentage"><strong id="availability-full-percent"></strong> <span id="availability-free-percent"></span></p>
+                  <meter id="availability-meter" min="0" max="100" value="0" aria-label="Estimated percentage of rack capacity occupied"></meter>
+                  <p id="availability-formula"></p>
+                  <p id="availability-caution" class="availability-caution"></p>
+                  <button type="button" id="use-availability-estimate" aria-describedby="availability-caution" class="history-refresh">Use this estimate in my report</button>
+                  <p>You can edit the count above before sharing. Scanning alone does not publish a report.</p>
+                </section>
+              </section>
+              <div class="photo-tips" id="photo-tips"><span class="tip-icon">✧</span><span>Frame the full rack in good light. The original is processed in memory. Only a subtly blurred copy is saved for others to view. People and sensitive details may remain recognizable.</span></div>
+              <button class="submit-button" type="submit" id="submit-button" disabled><span>Share this report</span><span class="button-arrow">→</span></button>
             </form>
             <div id="result-card" class="result-card" hidden tabindex="-1" role="region" aria-label="Report submission result"></div>
-            <div class="estimate-foot"><span class="clock-icon">◷</span>Rider-reported snapshots are not live or AI-verified.</div>
+            <div class="estimate-foot"><span class="clock-icon">◷</span>Reported free positions are rider estimates. YOLO bicycle counts are not verified availability.</div>
           </div>
         </section>
-        <section class="how-section" id="how" tabindex="-1"><div class="how-heading"><div><div class="section-kicker">SIMPLE BY DESIGN</div><h2>A clearer ride starts here.</h2></div><p>No sensors. No reservations.<br>Just a helpful snapshot from the community.</p></div><div class="steps"><article><span class="step-number">01</span><div class="step-icon">⌖</div><h3>Pick a rack</h3><p>Choose one of the supported bike and scooter parking spots.</p></article><article><span class="step-number">02</span><div class="step-icon">↥</div><h3>Share what you see</h3><p>Upload a photo and enter the open positions. The photo is not retained.</p></article><article><span class="step-number">03</span><div class="step-icon">◉</div><h3>Check the latest report</h3><p>See the latest rider count and its age. Automated counting comes after model validation.</p></article></div></section>
+        <section class="how-section" id="how" tabindex="-1"><div class="how-heading"><div><div class="section-kicker">SIMPLE BY DESIGN</div><h2>A clearer ride starts here.</h2></div><p>No sensors. No reservations.<br>Just a helpful snapshot from the community.</p></div><div class="steps"><article><span class="step-number">01</span><div class="step-icon">⌖</div><h3>Pick a rack</h3><p>Choose one of the supported bike and scooter parking spots.</p></article><article><span class="step-number">02</span><div class="step-icon">↥</div><h3>Share what you see</h3><p>Upload a photo and enter the open positions. Only a subtly blurred copy of the latest photo is kept.</p></article><article><span class="step-number">03</span><div class="step-icon">◉</div><h3>Check the latest report</h3><p>See the latest rider count and its age. YOLO can help count visible bicycles; free positions still need your review.</p></article></div></section>
         <footer class="page-footer"><span>© 2026 CicloRUM · UPR Mayagüez Capstone</span><span>Built for better campus rides <b>✳</b></span></footer>
       </main>
     </div>
