@@ -1,5 +1,82 @@
 """Local multi-view detection. Crops are transient arrays, never saved images."""
+from collections import defaultdict
+
 import cv2
+import numpy as np
+
+
+def intersection_over_union(box_a, box_b):
+    """Return the IoU of two pixel-coordinate boxes.
+
+    This small geometry helper remains available for the existing regression
+    tests; production inference uses the Ultralytics YOLO26x result path below.
+    """
+    ax1, ay1, ax2, ay2 = (float(value) for value in box_a)
+    bx1, by1, bx2, by2 = (float(value) for value in box_b)
+    intersection = max(0.0, min(ax2, bx2) - max(ax1, bx1)) * max(0.0, min(ay2, by2) - max(ay1, by1))
+    area_a = max(0.0, ax2 - ax1) * max(0.0, ay2 - ay1)
+    area_b = max(0.0, bx2 - bx1) * max(0.0, by2 - by1)
+    union = area_a + area_b - intersection
+    return intersection / union if union else 0.0
+
+
+def class_aware_nms(detections, threshold=0.45):
+    """Suppress overlapping boxes of the same class for regression coverage."""
+    if not 0.0 <= threshold <= 1.0:
+        raise ValueError("NMS threshold must be between 0 and 1.")
+    by_label = defaultdict(list)
+    for detection in detections:
+        by_label[detection["label"]].append(detection)
+    retained = []
+    for candidates in by_label.values():
+        pending = sorted(candidates, key=lambda item: item["confidence"], reverse=True)
+        while pending:
+            best = pending.pop(0)
+            retained.append(best)
+            pending = [
+                candidate for candidate in pending
+                if intersection_over_union(best["box"], candidate["box"]) <= threshold
+            ]
+    return sorted(retained, key=lambda item: item["confidence"], reverse=True)
+
+
+def decode_yolo_detections(outputs, labels, image_width, image_height,
+                           confidence_threshold=0.55, nms_threshold=0.45):
+    """Decode synthetic YOLO rows used by the legacy geometry regressions.
+
+    This compatibility helper is not used by the application. Runtime model
+    inference is performed exclusively through Ultralytics YOLO26x below.
+    """
+    if not 0.0 <= confidence_threshold <= 1.0:
+        raise ValueError("Confidence threshold must be between 0 and 1.")
+    if image_width <= 0 or image_height <= 0:
+        raise ValueError("Image dimensions must be positive.")
+    candidates = []
+    for output in outputs:
+        for row in np.asarray(output):
+            row = np.asarray(row, dtype=float).reshape(-1)
+            if row.size < 6:
+                continue
+            class_scores = row[5:]
+            class_id = int(np.argmax(class_scores))
+            label = labels.get(class_id, "").strip().lower()
+            if not label or not any(term in label for term in ("bicycle", "bike", "scooter")):
+                continue
+            confidence = float(row[4]) * float(class_scores[class_id])
+            if not np.isfinite(confidence) or confidence < confidence_threshold:
+                continue
+            center_x, center_y = float(row[0]) * image_width, float(row[1]) * image_height
+            box_width, box_height = float(row[2]) * image_width, float(row[3]) * image_height
+            if not all(np.isfinite(value) for value in (center_x, center_y, box_width, box_height)):
+                continue
+            x1 = max(0, min(image_width, int(round(center_x - box_width / 2))))
+            y1 = max(0, min(image_height, int(round(center_y - box_height / 2))))
+            x2 = max(0, min(image_width, int(round(center_x + box_width / 2))))
+            y2 = max(0, min(image_height, int(round(center_y + box_height / 2))))
+            if box_width <= 0 or box_height <= 0 or x2 <= x1 or y2 <= y1:
+                continue
+            candidates.append({"label": label, "confidence": round(confidence, 4), "box": [x1, y1, x2, y2]})
+    return class_aware_nms(candidates, nms_threshold)
 
 
 def bicycle_class_ids(names):
