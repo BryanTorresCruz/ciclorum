@@ -1,7 +1,7 @@
 (() => {
   document.querySelectorAll('[data-password-target]').forEach((button) => {
     const field = document.getElementById(button.dataset.passwordTarget);
-    const label = button.textContent.replace(/^Show /, '');
+    const label = button.dataset.passwordTarget === 'confirm-password' ? 'confirmation password' : 'password';
     button.addEventListener('click', () => {
       const reveal = field.type === 'password';
       field.type = reveal ? 'text' : 'password';

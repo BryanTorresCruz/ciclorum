@@ -168,7 +168,7 @@
   });
 
   function formatTime(value) {
-    return new Date(value).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+    return new Date(value).toLocaleString(window.CicloI18n?.locale || [], { dateStyle: "medium", timeStyle: "short" });
   }
 
   async function loadHistory(silent = false) {
@@ -299,7 +299,7 @@
       const capacityLabel = item.capacity_status === "confirmed"
         ? `${rackCapacityLabel(item)} confirmed positions`
         : `${item.capacity_status === "estimated" ? "Estimated capacity" : "Sample capacity"}: ${rackCapacityLabel(item)} spaces`;
-      row.querySelector(".station-meta").textContent = `${item.area}  ·  ${capacityLabel}`;
+      row.querySelector(".station-meta").textContent = `${item.landmark || item.area}  ·  ${capacityLabel}`;
       const photoFrame = row.querySelector(".station-photo");
       if (item.photo) {
         const photo = document.createElement("img");
@@ -393,6 +393,19 @@
     renderLocations(filtered);
     if (!name) rackCount.textContent = "SELECT A PLACE";
   }
+  document.addEventListener("ciclorum:select-rack", event => {
+    const rack = allLocations.find(item => item.id === event.detail?.rackId);
+    if (!rack) return;
+    const section = rack.section || rack.area;
+    if (sectionSelect.value !== section) {
+      sectionSelect.value = section;
+      chooseSection();
+    }
+    setLocation(rack.id);
+    const target = document.querySelector("#section-racks-title");
+    target.focus({preventScroll:true});
+    target.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",block:"start"});
+  });
   sectionSelect.addEventListener("change", chooseSection);
   mapCentro.addEventListener("click", () => {
     if (sectionSelect.disabled || !allLocations.some(rack => (rack.section || rack.area) === "Centro de Estudiante")) return;
@@ -565,6 +578,10 @@
       });
       link.setAttribute("aria-current", "location");
     });
+  });
+  document.addEventListener('ciclorum:languagechange', () => {
+    if (locations.length) { loadReports(); if (select.value) loadHistory(true); }
+    if (!photoView.hidden && latestPhotoInfo) document.querySelector('#latest-photo-caption').textContent = `Submitted ${formatTime(latestPhotoInfo.reportedAt)} · blurred preview only. Availability may have changed.`;
   });
   loadLocations();
 })();

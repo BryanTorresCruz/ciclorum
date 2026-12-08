@@ -271,3 +271,19 @@ select:disabled,input:disabled{cursor:not-allowed;opacity:.7}
 .map-hotspot-label{position:absolute;left:50%;bottom:-2px;transform:translate(-50%,100%);white-space:nowrap;border-radius:5px;padding:5px 9px;background:#d4ff60;color:#173f36;font-size:12px;font-weight:800}
 .campus-map-hotspot:disabled{cursor:wait;opacity:.65}
 @media(max-width:760px){.campus-map-section{padding:18px 12px}.campus-map-heading{padding:0 6px}.campus-map-heading h2{font-size:22px}#campus-map-help{padding:0 6px}.campus-map-hotspot{border-width:2px;border-radius:8px}.map-hotspot-label{font-size:10px;padding:3px 6px}}
+
+.rack-finder{margin:0 0 28px;padding:26px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:var(--shadow)}
+.rack-finder h2{font:700 26px/1.3 Manrope,sans-serif;color:var(--forest);margin:8px 0 12px}
+.rack-finder p{color:#52665c;font-size:15px;line-height:1.65}
+.finder-actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 12px}
+.finder-actions button:disabled{opacity:.6;cursor:not-allowed}
+.rack-finder .finder-privacy{font-size:13px}
+.finder-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
+.finder-results article{padding:20px;background:#f5f9f1;border:1px solid #d7e1d9;border-radius:10px;min-width:0}
+.finder-results h3{font-size:18px;color:#173f36;margin:0 0 14px}
+.finder-results h4{font-size:17px;color:#173f36;margin:0 0 10px;overflow-wrap:anywhere}
+@media(max-width:760px){.rack-finder{padding:20px 18px}.finder-results{grid-template-columns:1fr}.finder-actions button{flex:1 1 150px}}
+.language-switch{display:flex;align-items:center;gap:8px;color:#435e4d;font-size:13px;font-weight:600;white-space:nowrap}
+.language-switch select{min-height:44px;padding:8px 30px 8px 10px;border:1px solid #b9cbbd;border-radius:7px;background:#fff;color:#173f36;font-size:15px;max-width:150px}
+.top-actions{flex-wrap:wrap;justify-content:flex-end}.account-header{height:auto;min-height:88px;flex-wrap:wrap;gap:14px;padding:16px 0}
+@media(max-width:1050px){.language-switch>span{display:none}.top-actions{gap:10px}.topbar{flex-wrap:wrap}}

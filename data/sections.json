@@ -1,4 +1,53 @@
 [
-  {"name":"Centro de Estudiante"},
-  {"name":"Edificio de Ingeniería"}
+  {
+    "name": "Centro de Estudiante"
+  },
+  {
+    "name": "Biología"
+  },
+  {
+    "name": "INCI/INQU"
+  },
+  {
+    "name": "ADEM"
+  },
+  {
+    "name": "Natatorio"
+  },
+  {
+    "name": "Coliseo Manual"
+  },
+  {
+    "name": "Gimnasio Espada"
+  },
+  {
+    "name": "Enfermería"
+  },
+  {
+    "name": "Química"
+  },
+  {
+    "name": "Transporte"
+  },
+  {
+    "name": "Sánchez Hidalgo"
+  },
+  {
+    "name": "ININ"
+  },
+  {
+    "name": "Estefani"
+  },
+  {
+    "name": "INME"
+  },
+  {
+    "name": "Calvario"
+  },
+  {
+    "name": "Pinero"
+  },
+  {
+    "name": "Ingeniería Agrícola"
+  }
 ]

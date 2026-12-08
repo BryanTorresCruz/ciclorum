@@ -16,11 +16,39 @@ The MVP includes a responsive web app, local SQLite report history, photo and co
 4. Start the app with `python run.py`.
 5. Open `http://127.0.0.1:5000`.
 
+## English and Spanish
+
+Use **Language / Idioma** in the main or account header to choose English or Español. The preference is saved locally in the browser and shared across the two pages. Switching translates interface text, accessible labels, dynamic scan/report/recommendation messages, and form validation without reloading or clearing photos, selected racks, or entered counts. Dates use en-US or es-PR formatting. Rack/building names, user-entered values, filenames, and the Spanish RUM motto are preserved.
+
+The Spanish catalog is `app/static/translations/es.json`, embedded safely into each page with Jinja's JSON serializer. `app/static/i18n.js` translates known interface text and newly rendered messages with a reversible source cache; it never changes input values, request payloads, rack IDs, passwords, links, or GPS data. It uses text/attribute updates rather than inserting translated HTML. Unknown messages fall back to their original text. If local storage is unavailable, switching still works for the current page but the choice may not persist. JavaScript is required for switching; backend APIs retain their canonical English message strings.
+
+Run `node tests/test_i18n.cjs` to check static/dynamic catalog entries and parameter handling. Main/account language persistence and switching with a filled report count were also checked in the live browser.
+
+## Nearest rack and most free space
+
+The trip finder compares all rack locations. **Most reported free space** ranks fresh positive rider-reported counts, not total capacity or unreported empty spaces. Old, absent, invalid, or zero-availability reports do not become available-rack suggestions. The newest report is rechecked against each rack's freshness window in the browser, with refreshes every minute while visible. Ties use distance when known, then name. **View this rack** opens the corresponding location/rack in the existing directory.
+
+**Use my location** requests a single browser position only after an explicit click. CicloRUM keeps that position in browser memory, never sends it to its API or stores it, and provides **Clear my location**, including while a request is pending. Permission denial/timeouts leave manual selection and free-space comparisons usable. Distance is straight-line, not a walking route, and the device accuracy is shown. Location samples expire after five minutes. Public deployments require HTTPS for browser geolocation.
+
+Exact rack coordinates are still pending. The location button stays disabled until at least one rack has a confirmed pin, and the finder reports how many racks are mapped. Missing or approximate pins are excluded from nearest-rack ranking; no building centers or guessed rack coordinates are substituted. Once pins are gathered, set each corresponding entry in `data/locations.json` to:
+
+```text
+coordinates.latitude = <confirmed rack latitude>
+coordinates.longitude = <confirmed rack longitude>
+coordinate_status = "confirmed"
+```
+
+Replace the placeholders with numeric GPS coordinates from the actual rack. Racks without pins retain `coordinates: null` and `coordinate_status: "pending"`. Refresh suggestions after editing. Location-based suggestions cover only mapped racks; an unmapped rack may be closer. Most-free-space suggestions work even before pins are added, but still need fresh rider reports.
+
+Checks: `node tests/test_recommendations.cjs`, `node tests/ui_rack_finder.cjs`, and `node tests/ui_location_flow.cjs` cover ranking, freshness, privacy-related UI behavior, permission failures, location clearing/expiry, and opening a recommendation in the directory. Synthetic coordinates appear only in tests.
+
 ## Choosing a campus location
 
-Start by pressing the Centro de Estudiantes highlight on the provided campus map, or choose a location from the dropdown, then select a rack belonging to it. The map currently has one active area, Centro de Estudiantes; the rest will be added later. The responsive map button supports keyboard use, scrolls to the filtered rack list, and keeps its selection state synchronized with the dropdown. The full-size image can be opened for closer viewing. The directory currently has eight Centro de Estudiante racks. Edificio de Ingeniería is listed as pending until its rack details are supplied; it has no fabricated rack entries. Pending locations show an empty state and disable report uploads/scanning. Changing locations clears the selected rack, photo, count, history, and previous estimate, and ignores stale responses from earlier scans. The rack must be selected explicitly before reporting or scanning.
+Start by pressing the Centro de Estudiantes highlight on the provided campus map, or choose a location from the dropdown, then select a rack belonging to it. The map currently has one active area, Centro de Estudiantes; the rest will be added later. The responsive map button supports keyboard use, scrolls to the filtered rack list, and keeps its selection state synchronized with the dropdown. The full-size image can be opened for closer viewing. The directory currently has 44 racks across 17 locations with rack details, including the eight Centro de Estudiante racks. The empty Edificio de Ingeniería placeholder has been removed. Pending locations show an empty state and disable report uploads/scanning. Changing locations clears the selected rack, photo, count, history, and previous estimate, and ignores stale responses from earlier scans. The rack must be selected explicitly before reporting or scanning.
 
 Location options are configured in `data/sections.json` and combined with sections present in `data/locations.json`, so additional real rack sections appear automatically. The available rack count is computed by `/api/sections`.
+
+The additional locations are Biología (2 racks), INCI/INQU (1), ADEM (3), Natatorio (1), Coliseo Manual (3), Gimnasio Espada (1), Enfermería (2), Química (3), Transporte (3), Sánchez Hidalgo (2), ININ (5), Estefani (3), INME (1), Calvario (3), Pinero (2), and Ingeniería Agrícola (1). Landmark notes retain entrance, parking, bridge, stairs, and neighboring-group details supplied by the team. Each physical rack has its own ID and report history. Capacities remain estimated ranges: small 8–9 spaces; large 18–20. Locations without exact sublocations keep neutral numbered names until surveyed. New locations are selectable in the dropdown; the map still has only the supplied Centro de Estudiantes hotspot.
 
 ## Judging rider reports
 
@@ -54,7 +82,7 @@ These features still need hands-on checks with real phones, browser zoom, and sc
 
 Students can register with a name, email, and password, then sign in from the account page. Passwords are stored as one-way hashes in the local SQLite database. Visitors can choose **Continue as guest**; guest sessions are temporary and do not create a saved account. The app currently does not verify student email addresses, recover forgotten passwords, or link reports to a specific account. It is a local prototype, not a production identity service. A random session signing key is kept in the ignored `instance/session.secret` file; deployments should set `CICLORUM_SECRET_KEY` and enable `CICLORUM_COOKIE_SECURE=true` when served over HTTPS.
 
-The directory lists eight racks under **Centro de Estudiante**: Banco Popular Large #1 and #2, Centro Centro Small, Biblioteca Izquierda Small, Biblioteca Derecha Large, and three separate Biblioteca Derecha Small racks (#1–#3). Small capacities are estimated at 8–9 spaces and large at 18–20, pending measurement. The prior fictional test racks are no longer listed. Historical test reports remain in local storage but are not attached to the new rack IDs. The directory accepts optional station reference photos: put approved images in `app/static/stations/`, then set each location's `photo` to a URL such as `/static/stations/north-rack.webp` and add useful `photo_alt` text in `data/locations.json`. Set `capacity_status` to `confirmed` only after the rack has been surveyed; otherwise use `estimated` with `capacity_min` and `capacity_max`. Replace placeholder locations with campus-approved names, locations, and measured capacities before any campus pilot. Reports are stored on the machine running the app in `instance/ciclorum.sqlite`; this is a local pilot, not a multi-user hosted service. Do not commit identifiable images or model weights.
+The directory includes eight racks under **Centro de Estudiante**: Banco Popular Large #1 and #2, Centro Centro Small, Biblioteca Izquierda Small, Biblioteca Derecha Large, and three separate Biblioteca Derecha Small racks (#1–#3). Small capacities are estimated at 8–9 spaces and large at 18–20, pending measurement. The prior fictional test racks are no longer listed. Historical test reports remain in local storage but are not attached to the new rack IDs. The directory accepts optional station reference photos: put approved images in `app/static/stations/`, then set each location's `photo` to a URL such as `/static/stations/north-rack.webp` and add useful `photo_alt` text in `data/locations.json`. Set `capacity_status` to `confirmed` only after the rack has been surveyed; otherwise use `estimated` with `capacity_min` and `capacity_max`. Replace placeholder locations with campus-approved names, locations, and measured capacities before any campus pilot. Reports are stored on the machine running the app in `instance/ciclorum.sqlite`; this is a local pilot, not a multi-user hosted service. Do not commit identifiable images or model weights.
 
 ## Computer vision setup
 

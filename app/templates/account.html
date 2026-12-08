@@ -20,6 +20,7 @@
           <span><strong>ciclo<span>rum</span></strong><small>UPR MAYAGÜEZ</small></span>
         </a>
         <a class="account-back" href="{{ url_for('api.home') }}">← Back to rack finder</a>
+        {% include "_language_switch.html" %}
       </header>
 
       <section class="account-intro">
@@ -34,8 +35,8 @@
 
       {% if account_type == 'student' %}
         <section class="account-current">
-          <div class="account-current-icon">{{ account_name[:1]|upper }}</div>
-          <div><div class="section-kicker">SIGNED IN</div><h2>Welcome, {{ account_name }}.</h2><p>{{ account_email }}</p></div>
+          <div class="account-current-icon" translate="no">{{ account_name[:1]|upper }}</div>
+          <div><div class="section-kicker">SIGNED IN</div><h2>Welcome, <span translate="no">{{ account_name }}</span>.</h2><p translate="no">{{ account_email }}</p></div>
           <form method="post" action="{{ url_for('api.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="account-secondary-button" type="submit">Sign out</button></form>
         </section>
       {% else %}
@@ -85,6 +86,8 @@
 
       <p class="account-footnote">This prototype stores account email and password hashes on the computer running CicloRUM. Student email verification and password recovery are not set up yet, and rack reports aren’t linked to student accounts.</p>
     </main>
+    <script id="i18n-catalog" type="application/json">{{ translation_catalog|default({})|tojson }}</script>
+    <script src="{{ url_for('static', filename='i18n.js') }}" defer></script>
     <script src="{{ url_for('static', filename='account.js') }}" defer></script>
   </body>
 </html>
