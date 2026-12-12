@@ -853,7 +853,7 @@
   },
   {
     "id": "ingenieria-agricola-large-1",
-    "name": "Rack Ingeniería Agrícola · Rack #1",
+    "name": "Rack Ingeniería Agrícola · Grupo junto · grande",
     "section": "Ingeniería Agrícola",
     "area": "Ingeniería Agrícola",
     "landmark": "",
@@ -868,6 +868,26 @@
     "coordinates": {
       "latitude": 18.213889,
       "longitude": -67.141667
+    },
+    "coordinate_status": "confirmed"
+  },
+  {
+    "id": "chardon",
+    "name": "Rack Chardón · Grupo junto · pequeño",
+    "section": "Chardon",
+    "area": "Chardon",
+    "landmark": "",
+    "size": "small",
+    "capacity": 9,
+    "capacity_min": 8,
+    "capacity_max": 9,
+    "capacity_status": "estimated",
+    "photo": null,
+    "photo_alt": null,
+    "freshness_minutes": 30,
+    "coordinates": {
+      "latitude": 18.210556,
+      "longitude": -67.140556
     },
     "coordinate_status": "confirmed"
   }
