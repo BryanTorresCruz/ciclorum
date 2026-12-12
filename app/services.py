@@ -148,7 +148,7 @@ def blur_report_photo(frame):
     scale = min(1, 960 / max(height, width))
     size = (max(1, round(width * scale)), max(1, round(height * scale)))
     preview = cv2.resize(frame, size, interpolation=cv2.INTER_AREA)
-    obscured = cv2.GaussianBlur(preview, (0, 0), sigmaX=1.8, sigmaY=1.8)
+    obscured = cv2.GaussianBlur(preview, (0, 0), sigmaX=3.402, sigmaY=3.402)
     success, encoded = cv2.imencode(".jpg", obscured, [cv2.IMWRITE_JPEG_QUALITY, 85])
     if not success:
         raise ValueError("The private preview could not be created. Please try another photo.")
