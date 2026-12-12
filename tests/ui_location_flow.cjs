@@ -2,59 +2,44 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-class Element {
-  constructor(tag='div') { this.tagName=tag; this.children=[]; this.value=''; this.textContent=''; this.disabled=false; this.hidden=false; this.dataset={}; this.attrs={}; this.events={}; this.parts=new Map(); this.className=''; this.classList={add(){},remove(){},toggle(){}}; }
-  set innerHTML(value) { this.html=value; this.children=[]; this.value=''; }
-  get innerHTML() { return this.html || ''; }
-  append(...children) { this.children.push(...children); }
-  replaceChildren(...children) { this.children=children; }
-  setAttribute(key,value) { this.attrs[key]=String(value); }
-  removeAttribute(key) { delete this.attrs[key]; }
-  addEventListener(type,fn) { this.events[type]=fn; }
-  querySelector(key) { if(!this.parts.has(key)) this.parts.set(key,new Element()); return this.parts.get(key); }
-  querySelectorAll() { return []; }
-  focus() { this.focused=true; }
-  scrollIntoView() { this.scrolled=true; }
-  fire(type) { return this.events[type]?.({preventDefault(){}}); }
-}
+const {Element} = require('./dom-harness.cjs');
 (async () => {
   const nodes=new Map();
   const get=id => {if(!nodes.has(id)) nodes.set(id,new Element());return nodes.get(id);};
   const racks=JSON.parse(fs.readFileSync('data/locations.json','utf8'));
   const requests=[];
-  const document={hidden:false,querySelector:get,querySelectorAll:key=>key==='.location-row'?get('#location-list').children.filter(row=>row.className.includes('location-row')):[],createElement:tag=>new Element(tag),createElementNS:(_,tag)=>new Element(tag),addEventListener(){}};
+  const documentEvents={};
+  const document={hidden:false,querySelector:get,querySelectorAll:key=>key==='.location-row'?get('#location-list').children.filter(row=>row.className.includes('location-row')):[],createElement:tag=>new Element(tag),createElementNS:(_,tag)=>new Element(tag),addEventListener(type,fn){documentEvents[type]=fn},dispatchEvent(event){documentEvents[event.type]?.(event)}};
   const fetch=async url=>{
     requests.push(url);
     if(url==='/api/locations') return {ok:true,json:async()=>racks};
-    if(url==='/api/sections') return {ok:true,json:async()=>[{name:'Centro de Estudiante',rack_count:8},{name:'Edificio de Ingeniería',rack_count:0}]};
+    if(url==='/api/sections') return {ok:true,json:async()=>JSON.parse(fs.readFileSync('data/sections.json','utf8')).map(section=>({...section,rack_count:racks.filter(rack=>rack.section===section.name).length}))};
     if(url.endsWith('/history')) return {ok:true,json:async()=>({reports:[],photo_report_id:null,freshness_minutes:30})};
     return {ok:true,json:async()=>[]};
   };
   const window={setTimeout(){return 1},clearTimeout(){},setInterval(){},matchMedia(){return {matches:true}}};
-  vm.runInNewContext(fs.readFileSync('app/static/app.js','utf8'),{document,window,fetch,URL:{revokeObjectURL(){},createObjectURL(){return 'blob:test'}},AbortController,CSS:{escape:value=>value},FormData});
+  vm.runInNewContext(fs.readFileSync('app/static/app.js','utf8'),{document,window,fetch,URL:{revokeObjectURL(){},createObjectURL(){return 'blob:test'}},AbortController,CustomEvent:class{constructor(type,options){this.type=type;this.detail=options?.detail}},CSS:{escape:value=>value},FormData});
   const settle=async()=>{for(let i=0;i<4;i++) await new Promise(resolve=>setImmediate(resolve));};
   await settle();
   assert.equal(get('#location-list').children.filter(row=>row.className==='location-row').length,0);
   assert.equal(get('#location-select').disabled,true);
   assert.equal(get('#submit-button').disabled,true);
-  assert.equal(get('#map-centro').disabled,false);
-  get('#map-centro').fire('click');await settle();
+  documentEvents['ciclorum:select-rack']({detail:{rackId:racks[0].id}});await settle();
   assert.equal(get('#section-select').value,'Centro de Estudiante');
-  assert.equal(get('#map-centro').attrs['aria-pressed'],'true');
   assert.equal(get('#section-racks-title').focused,true);
   assert.equal(get('#section-racks-title').scrolled,true);
   assert.equal(get('#location-list').children.length,8);
-  assert.equal(get('#location-select').value,'');
-  assert.equal(get('#submit-button').disabled,true);
+  assert.equal(get('#location-select').value,racks[0].id);
+  assert.equal(get('#submit-button').disabled,false);
   get('#location-list').children[0].fire('click');await settle();
   assert.equal(get('#location-select').value,racks[0].id);
   assert.equal(get('#submit-button').disabled,false);
   assert.equal(get('#upload-zone').disabled,false);
   assert.equal(get('#report-history').hidden,false);
-  get('#map-centro').fire('click');await settle();
+  documentEvents['ciclorum:select-rack']({detail:{rackId:racks[0].id}});await settle();
   assert.equal(get('#location-select').value,racks[0].id);
   get('#available-spaces').value='5';
-  get('#section-select').value='Edificio de Ingeniería';get('#section-select').fire('change');await settle();
+  get('#section-select').value='';get('#section-select').fire('change');await settle();
   assert.equal(get('#location-select').disabled,true);
   assert.equal(get('#location-select').value,'');
   assert.equal(get('#available-spaces').value,'');
@@ -62,11 +47,29 @@ class Element {
   assert.equal(get('#upload-zone').disabled,true);
   assert.equal(get('#report-history').hidden,true);
   assert.equal(get('#scan-availability').hidden,true);
-  assert.match(get('#section-status').textContent,/pending/);
-  assert.equal(get('#map-centro').attrs['aria-pressed'],'false');
+  assert.match(get('#section-status').textContent,/Choose a campus location/);
+  assert(!get('#section-select').children.some(option=>option.value==='Edificio de Ingeniería'));
   get('#section-select').value='Centro de Estudiante';get('#section-select').fire('change');await settle();
   assert.equal(get('#location-list').children.length,8);
   assert.equal(get('#location-select').value,'');
   assert.equal(get('#submit-button').disabled,true);
-  console.log('PASS: map activation, keyboard focus/scroll target, dropdown sync, repeated click preserves rack selection, location first, 8 filtered racks, explicit rack selection, empty Engineering state, stale selections cleared, reporting disabled until a rack is chosen.');
+  for (const [name,expected] of [['Biología',2],['ININ',5],['Enfermería',2],['Transporte',3],['Ingeniería Agrícola',1]]) {
+    assert(get('#section-select').children.some(option=>option.value===name));
+    get('#section-select').value=name;get('#section-select').fire('change');await settle();
+    assert.equal(get('#location-list').children.length,expected);
+    assert.equal(get('#location-select').value,'');
+    const firstRack=racks.find(rack=>rack.section===name);
+    get('#location-list').children[0].fire('click');await settle();
+    assert.equal(get('#location-select').value,firstRack.id);
+    assert.equal(get('#available-spaces').max,String(firstRack.capacity_max));
+    assert.equal(get('#submit-button').disabled,false);
+  }
+  const recommended=racks.find(rack=>rack.section==='ININ');
+  documentEvents['ciclorum:select-rack']({detail:{rackId:recommended.id}});await settle();
+  assert.equal(get('#section-select').value,'ININ');
+  assert.equal(get('#location-select').value,recommended.id);
+  assert.equal(get('#report-history').hidden,false);
+  documentEvents['ciclorum:select-rack']({detail:{rackId:'invalid-rack'}});await settle();
+  assert.equal(get('#location-select').value,recommended.id);
+  console.log('PASS: map activation, keyboard focus/scroll target, dropdown sync, repeated click preserves rack selection, location first, 8 filtered racks, explicit rack selection, cleared location state, stale selections cleared, reporting disabled until a rack is chosen.');
 })().catch(error=>{console.error(error);process.exitCode=1});

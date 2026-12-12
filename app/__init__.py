@@ -1,3 +1,4 @@
+import json
 import os
 import secrets
 from pathlib import Path
@@ -69,7 +70,7 @@ def create_app():
         if not token:
             token = secrets.token_urlsafe(32)
             session["_csrf_token"] = token
-        return {"csrf_token": token}
+        return {"csrf_token": token, "translation_catalog": json.loads((Path(app.static_folder) / "translations" / "es.json").read_text(encoding="utf-8-sig"))}
 
     @app.errorhandler(413)
     def too_large(_error):

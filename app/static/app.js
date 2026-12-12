@@ -15,7 +15,6 @@
   let locations = [];
   let allLocations = [];
   const sectionSelect = document.querySelector("#section-select");
-  const mapCentro = document.querySelector("#map-centro");
   let previewUrl = null;
   let selectedFile = null;
   let historyRequest = 0;
@@ -168,7 +167,7 @@
   });
 
   function formatTime(value) {
-    return new Date(value).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+    return new Date(value).toLocaleString(window.CicloI18n?.locale || [], { dateStyle: "medium", timeStyle: "short" });
   }
 
   async function loadHistory(silent = false) {
@@ -246,6 +245,7 @@
       lastSelectedLocationId = id;
     }
     select.value = id;
+    document.dispatchEvent(new CustomEvent("ciclorum:rack-changed",{detail:{rackId:id}}));
     const valid = locations.some(item => item.id === id);
     countInput.disabled = !valid;
     zone.disabled = !valid;
@@ -299,7 +299,7 @@
       const capacityLabel = item.capacity_status === "confirmed"
         ? `${rackCapacityLabel(item)} confirmed positions`
         : `${item.capacity_status === "estimated" ? "Estimated capacity" : "Sample capacity"}: ${rackCapacityLabel(item)} spaces`;
-      row.querySelector(".station-meta").textContent = `${item.area}  ·  ${capacityLabel}`;
+      row.querySelector(".station-meta").textContent = `${item.landmark || item.area}  ·  ${capacityLabel}`;
       const photoFrame = row.querySelector(".station-photo");
       if (item.photo) {
         const photo = document.createElement("img");
@@ -386,24 +386,27 @@
     document.querySelector("#file-help").textContent = "or browse files from your device";
     resetBicycleCount();
     const name = sectionSelect.value;
-    mapCentro.setAttribute("aria-pressed", String(name === "Centro de Estudiante"));
     const filtered = allLocations.filter(rack => (rack.section || rack.area) === name);
     document.querySelector("#section-racks-title").textContent = name ? `2. Racks at ${name}` : "2. Select a rack";
     document.querySelector("#section-status").textContent = !name ? "Choose a campus location to start." : filtered.length ? `${filtered.length} racks available at ${name}. Select a rack to see reports and scan a photo.` : `Rack details for ${name} are pending.`;
     renderLocations(filtered);
     if (!name) rackCount.textContent = "SELECT A PLACE";
   }
-  sectionSelect.addEventListener("change", chooseSection);
-  mapCentro.addEventListener("click", () => {
-    if (sectionSelect.disabled || !allLocations.some(rack => (rack.section || rack.area) === "Centro de Estudiante")) return;
-    if (sectionSelect.value !== "Centro de Estudiante") {
-      sectionSelect.value = "Centro de Estudiante";
+  document.addEventListener("ciclorum:select-rack", event => {
+    const rack = allLocations.find(item => item.id === event.detail?.rackId);
+    if (!rack) return;
+    const section = rack.section || rack.area;
+    if (sectionSelect.value !== section) {
+      sectionSelect.value = section;
       chooseSection();
     }
+    setLocation(rack.id);
     const target = document.querySelector("#section-racks-title");
     target.focus({preventScroll:true});
     target.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",block:"start"});
   });
+  sectionSelect.addEventListener("change", chooseSection);
+
 
   async function loadLocations() {
     try {
@@ -419,7 +422,6 @@
         sectionSelect.append(option);
       });
       sectionSelect.disabled = false;
-      mapCentro.disabled = !allLocations.some(rack => (rack.section || rack.area) === "Centro de Estudiante");
       chooseSection();
     } catch (error) {
       list.innerHTML = '<div class="loading-row">Campus locations could not be loaded. Refresh to try again.</div>';
@@ -565,6 +567,10 @@
       });
       link.setAttribute("aria-current", "location");
     });
+  });
+  document.addEventListener('ciclorum:languagechange', () => {
+    if (locations.length) { loadReports(); if (select.value) loadHistory(true); }
+    if (!photoView.hidden && latestPhotoInfo) document.querySelector('#latest-photo-caption').textContent = `Submitted ${formatTime(latestPhotoInfo.reportedAt)} · blurred preview only. Availability may have changed.`;
   });
   loadLocations();
 })();
