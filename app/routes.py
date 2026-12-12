@@ -183,7 +183,7 @@ def analyze():
         return jsonify({"error": "Upload an image file such as JPG, PNG, or WEBP."}), 415
 
     try:
-        result = analyze_upload(image, location_id, request.form.get("scan_mode", "detailed"))
+        result = analyze_upload(image, location_id, request.form.get("scan_mode", "standard"))
     except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
     except RuntimeError as exc:
