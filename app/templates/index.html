@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='mvp.css') }}">
   </head>
   <body>
@@ -42,23 +43,24 @@
           </div>
         </section>
 
-        <section id="rack-finder" class="rack-finder" aria-labelledby="finder-title">
-          <div class="section-kicker">PLAN YOUR PARKING</div><h2 id="finder-title">Find a rack for your trip</h2>
-          <p>Find the nearest mapped rack or compare the latest reported free spaces across campus. Distance is approximate; reported availability can change before you arrive.</p>
-          <div class="finder-actions"><button type="button" id="finder-locate" class="history-refresh" disabled>Use my location</button><button type="button" id="finder-refresh" class="history-refresh">Refresh suggestions</button><button type="button" id="finder-forget" class="history-refresh" disabled>Clear my location</button></div>
-          <p class="finder-privacy">Location is requested only when you press the button. CicloRUM uses it in this browser, without saving it or sending it to the app server.</p>
-          <p id="finder-location-status" role="status">You can compare free spaces without granting location access.</p>
-          <p id="finder-coordinate-status"></p><p id="finder-status" role="status">Loading suggestions…</p>
-          <div class="finder-results"><article aria-labelledby="finder-nearest-title"><h3 id="finder-nearest-title">Nearest rack</h3><div id="finder-nearest"></div></article><article aria-labelledby="finder-space-title"><h3 id="finder-space-title">Most reported free space</h3><div id="finder-most-space"></div></article></div>
-        </section>
-
         <section class="campus-map-section" aria-labelledby="campus-map-title">
-          <div class="campus-map-heading"><div><div class="section-kicker">EXPLORE CAMPUS</div><h2 id="campus-map-title">Choose a location on the map</h2></div><a class="text-link" href="{{ url_for('static', filename='images/campus-map.png') }}" target="_blank" rel="noopener">Open full-size map <span aria-hidden="true">↗</span></a></div>
-          <p id="campus-map-help">Press the highlighted Centro de Estudiantes area to see its racks. More locations will be added later. You can also use the location dropdown below.</p>
-          <div class="campus-map-frame">
-            <img src="{{ url_for('static', filename='images/campus-map.png') }}" alt="Campus overview map with Centro de Estudiantes highlighted toward the lower right" width="1578" height="996" decoding="async">
-            <button id="map-centro" class="campus-map-hotspot" type="button" disabled aria-label="Centro de Estudiantes: show its racks" aria-controls="locations" aria-describedby="campus-map-help" aria-pressed="false"><span class="map-hotspot-label">View racks <span aria-hidden="true">↘</span></span></button>
+          <div class="campus-map-heading"><div><div class="section-kicker">EXPLORE CAMPUS</div><h2 id="campus-map-title">Find your rack on campus</h2></div><button id="map-fit-campus" class="secondary-button" type="button" disabled>Show all racks</button></div>
+          <p id="campus-map-help">Zoom and move the map, then select a pin to see its racks. Racks at the same position share a pin. Zoom in to separate nearby pins. You can also use the location dropdown below.</p>
+          <div class="navigation-panel" aria-labelledby="navigation-title">
+            <h3 id="navigation-title" tabindex="-1">Navigate to a rack</h3>
+            <label class="field-label" for="navigation-rack">Destination rack</label>
+            <select id="navigation-rack" disabled><option value="">Choose a destination rack…</option></select>
+            <label class="field-label" for="navigation-mode">Travel mode</label>
+            <select id="navigation-mode"><option value="walking">Walking</option><option value="bicycling">Cycling</option></select>
+            <div class="finder-actions"><button id="navigation-start" type="button" class="history-refresh">Start GPS</button><button id="navigation-stop" type="button" class="history-refresh" disabled>Stop GPS</button><button id="navigation-center" type="button" class="history-refresh" disabled>Center on me</button></div>
+            <p id="navigation-summary" role="status">Choose a destination rack to get directions.</p>
+            <a id="navigation-directions" class="history-refresh navigation-directions" target="_blank" rel="noopener noreferrer" hidden>Open directions in Google Maps ↗</a>
+            <p class="finder-privacy">Google Maps opens separately for turn-by-turn directions and may request its own location permission. CicloRUM sends only the rack destination in the link.</p>
+            <p id="navigation-status" role="status">GPS starts only when you press Start GPS. The blue dot shows your position; the blue circle shows its accuracy. Keep to paths and check campus signs.</p>
           </div>
+          <div id="campus-map" class="campus-interactive-map" role="region" aria-label="Interactive campus rack map" aria-describedby="campus-map-help" tabindex="0"></div>
+          <p id="campus-map-status" class="campus-map-status" role="status">Loading campus map…</p>
+          <noscript>Enable JavaScript to explore the interactive map.</noscript>
         </section>
 
         <section class="workspace-grid">
@@ -141,6 +143,8 @@
     <script src="{{ url_for('static', filename='i18n.js') }}" defer></script>
     <script src="{{ url_for('static', filename='recommendations.js') }}" defer></script>
     <script src="{{ url_for('static', filename='app.js') }}" defer></script>
-    <script src="{{ url_for('static', filename='rack-finder.js') }}" defer></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="{{ url_for('static', filename='campus-map.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='navigation.js') }}" defer></script>
   </body>
 </html>

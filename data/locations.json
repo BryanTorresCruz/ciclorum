@@ -12,8 +12,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.210332,
+      "longitude": -67.140946
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "centro-banco-popular-large-2",
@@ -28,8 +31,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.21046,
+      "longitude": -67.140934
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "centro-centro-small",
@@ -44,8 +50,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.210787,
+      "longitude": -67.141011
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "biblioteca-izquierda-small",
@@ -60,8 +69,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.210908,
+      "longitude": -67.141395
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "biblioteca-derecha-large",
@@ -76,8 +88,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.211225,
+      "longitude": -67.141359
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "biblioteca-derecha-small-1",
@@ -92,8 +107,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.211216,
+      "longitude": -67.141214
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "biblioteca-derecha-small-2",
@@ -108,8 +126,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.211216,
+      "longitude": -67.141214
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "biblioteca-derecha-small-3",
@@ -124,8 +145,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.211216,
+      "longitude": -67.141214
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "biologia-large-1",
@@ -141,8 +165,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.2125,
+      "longitude": -67.138889
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "biologia-large-2",
@@ -158,8 +185,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.2125,
+      "longitude": -67.138889
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "inci-inqu-large-1",
@@ -175,8 +205,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.214444,
+      "longitude": -67.139722
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "adem-large-1",
@@ -192,8 +225,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.216944,
+      "longitude": -67.1425
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "adem-large-2",
@@ -209,8 +245,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.216944,
+      "longitude": -67.1425
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "adem-large-3",
@@ -226,8 +265,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.216944,
+      "longitude": -67.1425
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "natatorio-small-1",
@@ -243,8 +285,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.215556,
+      "longitude": -67.143056
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "coliseo-manual-small-1",
@@ -260,8 +305,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.213056,
+      "longitude": -67.143611
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "coliseo-manual-small-2",
@@ -277,8 +325,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.2125,
+      "longitude": -67.143889
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "coliseo-manual-small-3",
@@ -294,8 +345,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.2125,
+      "longitude": -67.143889
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "gimnasio-espada-small-1",
@@ -311,8 +365,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.212222,
+      "longitude": -67.143611
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "enfermeria-large-1",
@@ -328,8 +385,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.212222,
+      "longitude": -67.142222
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "enfermeria-small-2",
@@ -345,8 +405,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.212222,
+      "longitude": -67.142222
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "quimica-large-1",
@@ -362,8 +425,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.2125,
+      "longitude": -67.141111
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "quimica-large-2",
@@ -379,8 +445,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.2125,
+      "longitude": -67.141111
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "quimica-large-3",
@@ -396,8 +465,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.2125,
+      "longitude": -67.141111
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "transporte-large-1",
@@ -413,8 +485,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.212778,
+      "longitude": -67.1425
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "transporte-large-2",
@@ -430,8 +505,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.212778,
+      "longitude": -67.1425
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "transporte-small-3",
@@ -447,8 +525,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.212778,
+      "longitude": -67.1425
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "sanchez-hidalgo-small-1",
@@ -464,8 +545,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.211389,
+      "longitude": -67.14
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "sanchez-hidalgo-small-2",
@@ -481,8 +565,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.211389,
+      "longitude": -67.14
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "inin-large-1",
@@ -498,8 +585,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.210833,
+      "longitude": -67.139722
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "inin-small-2",
@@ -515,8 +605,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.210833,
+      "longitude": -67.139722
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "inin-small-3",
@@ -532,8 +625,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.210556,
+      "longitude": -67.139444
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "inin-large-4",
@@ -549,8 +645,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.210556,
+      "longitude": -67.139722
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "inin-large-5",
@@ -566,8 +665,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.210556,
+      "longitude": -67.139722
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "estefani-small-1",
@@ -583,8 +685,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.21,
+      "longitude": -67.14
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "estefani-small-2",
@@ -600,8 +705,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.21,
+      "longitude": -67.14
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "estefani-small-3",
@@ -617,8 +725,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.209722,
+      "longitude": -67.14
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "inme-large-1",
@@ -634,8 +745,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.208889,
+      "longitude": -67.14
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "calvario-small-1",
@@ -651,8 +765,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.208056,
+      "longitude": -67.139722
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "calvario-large-2",
@@ -668,8 +785,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.208056,
+      "longitude": -67.139722
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "calvario-large-3",
@@ -685,8 +805,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.208056,
+      "longitude": -67.139722
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "pinero-small-1",
@@ -702,8 +825,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.210556,
+      "longitude": -67.143611
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "pinero-large-2",
@@ -719,8 +845,11 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.210556,
+      "longitude": -67.143611
+    },
+    "coordinate_status": "confirmed"
   },
   {
     "id": "ingenieria-agricola-large-1",
@@ -736,7 +865,10 @@
     "photo": null,
     "photo_alt": null,
     "freshness_minutes": 30,
-    "coordinates": null,
-    "coordinate_status": "pending"
+    "coordinates": {
+      "latitude": 18.213889,
+      "longitude": -67.141667
+    },
+    "coordinate_status": "confirmed"
   }
 ]

@@ -24,31 +24,35 @@ The Spanish catalog is `app/static/translations/es.json`, embedded safely into e
 
 Run `node tests/test_i18n.cjs` to check static/dynamic catalog entries and parameter handling. Main/account language persistence and switching with a filled report count were also checked in the live browser.
 
-## Nearest rack and most free space
+## Interactive campus map
 
-The trip finder compares all rack locations. **Most reported free space** ranks fresh positive rider-reported counts, not total capacity or unreported empty spaces. Old, absent, invalid, or zero-availability reports do not become available-rack suggestions. The newest report is rechecked against each rack's freshness window in the browser, with refreshes every minute while visible. Ties use distance when known, then name. **View this rack** opens the corresponding location/rack in the existing directory.
+The campus map uses [Leaflet 1.9.4](https://leafletjs.com/reference-1.9.4.html) and OpenStreetMap tiles, with no API key. Pan, use the zoom buttons or pinch to zoom, and select a marker to see the racks at that coordinate. Shared pins list each rack separately; **View this rack** selects the right location and rack in the directory. **Show all racks** resets the campus view. The dropdown remains an accessible fallback when the map or network is unavailable. The map plots the rider's position only after a location request succeeds; **Start GPS** explicitly enables live updates.
 
-**Use my location** requests a single browser position only after an explicit click. CicloRUM keeps that position in browser memory, never sends it to its API or stores it, and provides **Clear my location**, including while a request is pending. Permission denial/timeouts leave manual selection and free-space comparisons usable. Distance is straight-line, not a walking route, and the device accuracy is shown. Location samples expire after five minutes. Public deployments require HTTPS for browser geolocation.
+Leaflet assets load from the pinned unpkg CDN and background tiles load from `tile.openstreetmap.org`, so the map needs internet access. These providers receive normal browser requests (including the visible map area for tiles). Attribution stays visible, browser caching is respected, and no offline tile downloads or prefetching are implemented. Follow the [OpenStreetMap tile usage policy](https://operations.osmfoundation.org/policies/tiles/) and choose a suitable tile provider before a larger deployment. Test map grouping, selection, and failures with `node tests/ui_campus_map.cjs`.
 
-Exact rack coordinates are still pending. The location button stays disabled until at least one rack has a confirmed pin, and the finder reports how many racks are mapped. Missing or approximate pins are excluded from nearest-rack ranking; no building centers or guessed rack coordinates are substituted. Once pins are gathered, set each corresponding entry in `data/locations.json` to:
+## GPS and directions
 
-```text
-coordinates.latitude = <confirmed rack latitude>
-coordinates.longitude = <confirmed rack longitude>
-coordinate_status = "confirmed"
-```
+Choose a **Destination rack** in the map navigation panel, select **Walking** or **Cycling**, then press **Start GPS**. The map displays a blue position dot, an accuracy circle, and an orange destination ring. The in-app distance is straight-line distance, not a computed route or arrival guarantee. **Center on me** returns the map to the latest fix; it does not continuously snap the map back while browsing. **Stop GPS**, hiding the page, or leaving it cancels the watch; late callbacks are ignored. Stale map fixes expire after one minute. GPS navigation starts only with an explicit button press.
 
-Replace the placeholders with numeric GPS coordinates from the actual rack. Racks without pins retain `coordinates: null` and `coordinate_status: "pending"`. Refresh suggestions after editing. Location-based suggestions cover only mapped racks; an unmapped rack may be closer. Most-free-space suggestions work even before pins are added, but still need fresh rider reports.
+**Open directions in Google Maps** opens a separate tab/app using the official Maps URL with the confirmed destination and walking/cycling mode. It does not require an API key; Google Maps supplies the route and turn-by-turn navigation where available. CicloRUM never embeds the rider's coordinates in that link. Google Maps may request its own location permission. The user must press the link to leave the app; no routing requests are sent automatically. Campus paths, access restrictions, and rack pins should be checked on site. GPS and routing still depend on device/browser location support, internet, and provider map coverage.
 
-Checks: `node tests/test_recommendations.cjs`, `node tests/ui_rack_finder.cjs`, and `node tests/ui_location_flow.cjs` cover ranking, freshness, privacy-related UI behavior, permission failures, location clearing/expiry, and opening a recommendation in the directory. Synthetic coordinates appear only in tests.
+Positions stay in browser memory and are never sent to the CicloRUM server or saved. Normal tile requests can reveal the area being viewed to the tile provider. Checks: `node tests/ui_navigation.cjs` covers live updates, cancellation, expiry, denied/missing GPS, and direction link privacy.
+
+## Rack coordinates
+
+All 44 racks have user-supplied GPS coordinates in `data/locations.json`, marked with `coordinate_status: "confirmed"`. These pins were provided by the project owner and have not been independently surveyed. Racks supplied as a group share the same pin and remain separate racks with separate capacity and availability reports, including the three Biblioteca Derecha small racks.
+
+To update a pin, edit the numeric `coordinates.latitude` and `coordinates.longitude` fields for that rack. Unmapped future racks should use `coordinates: null` and `coordinate_status: "pending"`; they are excluded from map navigation. Refresh the page after editing. GPS pins do not establish free-space availability; check recent rider reports in the rack directory.
+
+The previous trip-finder panel and its automatic-location preference have been removed. Location is now requested only through **Start GPS**, or separately in Google Maps after opening directions. The app no longer reads the former `ciclorum-location-auto` preference or requests a location on page load.
 
 ## Choosing a campus location
 
-Start by pressing the Centro de Estudiantes highlight on the provided campus map, or choose a location from the dropdown, then select a rack belonging to it. The map currently has one active area, Centro de Estudiantes; the rest will be added later. The responsive map button supports keyboard use, scrolls to the filtered rack list, and keeps its selection state synchronized with the dropdown. The full-size image can be opened for closer viewing. The directory currently has 44 racks across 17 locations with rack details, including the eight Centro de Estudiante racks. The empty Edificio de Ingeniería placeholder has been removed. Pending locations show an empty state and disable report uploads/scanning. Changing locations clears the selected rack, photo, count, history, and previous estimate, and ignores stale responses from earlier scans. The rack must be selected explicitly before reporting or scanning.
+Start by selecting a pin on the interactive campus map and pressing **View this rack**, or choose a location from the dropdown and then select one of its racks. The directory currently has 44 racks across 17 locations with rack details, including the eight Centro de Estudiante racks. The empty Edificio de Ingeniería placeholder has been removed. Pending locations show an empty state and disable report uploads/scanning. Changing locations clears the selected rack, photo, count, history, and previous estimate, and ignores stale responses from earlier scans. The rack must be selected explicitly before reporting or scanning.
 
 Location options are configured in `data/sections.json` and combined with sections present in `data/locations.json`, so additional real rack sections appear automatically. The available rack count is computed by `/api/sections`.
 
-The additional locations are Biología (2 racks), INCI/INQU (1), ADEM (3), Natatorio (1), Coliseo Manual (3), Gimnasio Espada (1), Enfermería (2), Química (3), Transporte (3), Sánchez Hidalgo (2), ININ (5), Estefani (3), INME (1), Calvario (3), Pinero (2), and Ingeniería Agrícola (1). Landmark notes retain entrance, parking, bridge, stairs, and neighboring-group details supplied by the team. Each physical rack has its own ID and report history. Capacities remain estimated ranges: small 8–9 spaces; large 18–20. Locations without exact sublocations keep neutral numbered names until surveyed. New locations are selectable in the dropdown; the map still has only the supplied Centro de Estudiantes hotspot.
+The additional locations are Biología (2 racks), INCI/INQU (1), ADEM (3), Natatorio (1), Coliseo Manual (3), Gimnasio Espada (1), Enfermería (2), Química (3), Transporte (3), Sánchez Hidalgo (2), ININ (5), Estefani (3), INME (1), Calvario (3), Pinero (2), and Ingeniería Agrícola (1). Landmark notes retain entrance, parking, bridge, stairs, and neighboring-group details supplied by the team. Each physical rack has its own ID and report history. Capacities remain estimated ranges: small 8–9 spaces; large 18–20. Locations without exact sublocations keep neutral numbered names until surveyed. All locations are selectable in the dropdown and their confirmed coordinates appear on the interactive map.
 
 ## Judging rider reports
 

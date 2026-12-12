@@ -15,7 +15,6 @@
   let locations = [];
   let allLocations = [];
   const sectionSelect = document.querySelector("#section-select");
-  const mapCentro = document.querySelector("#map-centro");
   let previewUrl = null;
   let selectedFile = null;
   let historyRequest = 0;
@@ -246,6 +245,7 @@
       lastSelectedLocationId = id;
     }
     select.value = id;
+    document.dispatchEvent(new CustomEvent("ciclorum:rack-changed",{detail:{rackId:id}}));
     const valid = locations.some(item => item.id === id);
     countInput.disabled = !valid;
     zone.disabled = !valid;
@@ -386,7 +386,6 @@
     document.querySelector("#file-help").textContent = "or browse files from your device";
     resetBicycleCount();
     const name = sectionSelect.value;
-    mapCentro.setAttribute("aria-pressed", String(name === "Centro de Estudiante"));
     const filtered = allLocations.filter(rack => (rack.section || rack.area) === name);
     document.querySelector("#section-racks-title").textContent = name ? `2. Racks at ${name}` : "2. Select a rack";
     document.querySelector("#section-status").textContent = !name ? "Choose a campus location to start." : filtered.length ? `${filtered.length} racks available at ${name}. Select a rack to see reports and scan a photo.` : `Rack details for ${name} are pending.`;
@@ -407,16 +406,7 @@
     target.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",block:"start"});
   });
   sectionSelect.addEventListener("change", chooseSection);
-  mapCentro.addEventListener("click", () => {
-    if (sectionSelect.disabled || !allLocations.some(rack => (rack.section || rack.area) === "Centro de Estudiante")) return;
-    if (sectionSelect.value !== "Centro de Estudiante") {
-      sectionSelect.value = "Centro de Estudiante";
-      chooseSection();
-    }
-    const target = document.querySelector("#section-racks-title");
-    target.focus({preventScroll:true});
-    target.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",block:"start"});
-  });
+
 
   async function loadLocations() {
     try {
@@ -432,7 +422,6 @@
         sectionSelect.append(option);
       });
       sectionSelect.disabled = false;
-      mapCentro.disabled = !allLocations.some(rack => (rack.section || rack.area) === "Centro de Estudiante");
       chooseSection();
     } catch (error) {
       list.innerHTML = '<div class="loading-row">Campus locations could not be loaded. Refresh to try again.</div>';
