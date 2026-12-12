@@ -25,6 +25,16 @@
 @media(max-width:760px){.station-photo{width:76px;height:66px}.map-pending-copy small{max-width:230px}}
 body::before{content:"";position:fixed;z-index:2;right:-34px;bottom:-72px;width:min(31vw,430px);height:min(74vh,650px);background:url("/static/images/ciclorum-mascot.png") no-repeat center bottom/contain;opacity:.085;pointer-events:none}
 .app-shell{position:relative;z-index:1}
+.brand.brand-image{display:block;width:100%;max-width:220px;flex:none;padding:0;background:#000;border-radius:12px;overflow:hidden}
+.brand-image img{display:block;width:100%;height:auto;object-fit:contain}
+.account-shell .account-header{height:auto;min-height:144px;padding:16px 0;gap:18px;flex-wrap:wrap}
+.sidebar .brand-image{margin:0 auto 28px}
+.sidebar{overflow-y:auto}
+.account-header .brand-image{width:160px;max-width:100%}
+.account-shell .account-header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.account-shell .account-header .brand-image{grid-column:1/-1;justify-self:center;width:220px;max-width:100%;margin:0}
+.account-shell .account-header .language-switch{justify-self:end}
+@media(max-width:760px){.sidebar .brand.brand-image{width:174px;max-width:100%;margin:0 auto}.account-header .brand-image{width:150px}}
 @media(max-width:760px){body::before{right:-15vw;bottom:0;width:65vw;height:42vh;opacity:.075}}
 .account-link{display:flex;align-items:center;gap:8px;color:#6f7e74;text-decoration:none;font-size:10px;font-weight:700}
 .account-link:hover{color:var(--forest)}

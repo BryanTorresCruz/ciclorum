@@ -528,5 +528,6 @@
   "Start GPS separately to show your live position on the map.": "Inicia el GPS por separado para mostrar tu ubicación en vivo en el mapa.",
   "Location is requested when you press the button, or when you open the app with Always use location enabled and browser permission already granted. Coordinates stay in this browser and are never saved or sent to the app server. Start GPS separately to show your live position on the map.": "La ubicación se solicita al pulsar el botón o al abrir la aplicación con Usar siempre la ubicación activado y el permiso del navegador ya concedido. Las coordenadas permanecen en este navegador y nunca se guardan ni se envían al servidor. Inicia el GPS por separado para mostrar tu ubicación en vivo en el mapa.",
   "Live GPS stopped. Nearest racks use your last position for up to five minutes.": "GPS en vivo detenido. Los racks más cercanos usan tu última ubicación durante un máximo de cinco minutos.",
-  "Your map position expired. Stop and restart GPS to update it.": "Tu ubicación en el mapa venció. Detén y reinicia el GPS para actualizarla."
+  "Your map position expired. Stop and restart GPS to update it.": "Tu ubicación en el mapa venció. Detén y reinicia el GPS para actualizarla.",
+  "CicloRUM — bicycle and UPR Mayagüez tower logo": "CicloRUM — logo con bicicleta y la torre de la UPR de Mayagüez"
 }
