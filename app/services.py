@@ -295,7 +295,7 @@ def estimate_rack_availability(location, bicycles, scooters=None):
     }
 
 
-def analyze_upload(upload, location_id, scan_mode="detailed"):
+def analyze_upload(upload, location_id, scan_mode="standard"):
     if scan_mode not in {"standard", "detailed"}:
         raise ValueError("Choose Standard or Detailed scanning.")
     location = next((item for item in get_locations() if item["id"] == location_id), None)
