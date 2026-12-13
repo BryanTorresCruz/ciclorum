@@ -16,3 +16,7 @@ data/model-artifacts/
 .DS_Store
 work/
 outputs/
+data/model-artifacts/
+*.jpg
+*.jpeg
+.venv/

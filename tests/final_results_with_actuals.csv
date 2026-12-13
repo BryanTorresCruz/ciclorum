@@ -1,0 +1,94 @@
+image,folder,rack_id,configured_capacity,detected_bicycles,avg_confidence,actual_bicycles,absolute_error,estimated_available_from_detected,estimated_available_from_actual,notes,privacy_ok
+IMG_5150.jpg,loose,unknown,,5,0.661,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5153.jpg,loose,unknown,,5,0.709,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5163.jpg,loose,unknown,,2,0.763,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5319.jpg,loose,unknown,,2,0.89,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5327.jpg,loose,unknown,,5,0.451,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5363.jpg,loose,unknown,,6,0.608,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5366.jpg,loose,unknown,,10,0.7,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5389.jpg,loose,unknown,,2,0.82,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5392.jpg,loose,unknown,,2,0.774,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5393.jpg,loose,unknown,,2,0.848,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5547.jpg,loose,unknown,,5,0.683,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5548.jpg,loose,unknown,,6,0.669,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5549.jpg,loose,unknown,,9,0.552,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5553.jpg,loose,unknown,,3,0.894,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5555.jpg,loose,unknown,,5,0.771,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5559.jpg,loose,unknown,,3,0.776,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5567.jpg,loose,unknown,,5,0.706,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5575.jpg,loose,unknown,,3,0.755,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5585.jpg,loose,unknown,,2,0.658,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5586.jpg,loose,unknown,,1,0.899,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5613.jpg,loose,unknown,,5,0.633,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5614.jpg,loose,unknown,,3,0.813,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5616.jpg,loose,unknown,,4,0.702,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5618.jpg,loose,unknown,,1,0.895,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5620.jpg,loose,unknown,,3,0.825,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5622.jpg,loose,unknown,,0,,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5623.jpg,loose,unknown,,5,0.653,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5624.jpg,loose,unknown,,6,0.603,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5626.jpg,loose,unknown,,4,0.521,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5627.jpg,loose,unknown,,5,0.518,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5630.jpg,loose,unknown,,4,0.662,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5631.jpg,loose,unknown,,4,0.582,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5632.jpg,loose,unknown,,2,0.666,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5906.jpg,loose,unknown,,6,0.587,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5907.jpg,loose,unknown,,3,0.54,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5908.jpg,loose,unknown,,6,0.716,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_5912.jpg,loose,unknown,,6,0.667,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_6111.jpg,loose,unknown,,3,0.869,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_6286.jpg,loose,unknown,,4,0.804,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_6307.jpg,loose,unknown,,4,0.539,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_6308.jpg,loose,unknown,,4,0.692,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_6309.jpg,loose,unknown,,7,0.757,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_6310.jpg,loose,unknown,,5,0.632,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_6421.jpg,loose,unknown,,4,0.792,,,,,loose / not in primary known-rack evaluation set,yes
+IMG_6422.jpg,loose,unknown,,4,0.713,,,,,loose / not in primary known-rack evaluation set,yes
+Rack Biblioteca Derecha Large/IMG_5353.jpg,Rack Biblioteca Derecha Large,biblioteca-derecha-large,20,6,0.627,5,1,14,15,manual count from photo review; mixed bikes/scooters common,yes
+Rack Biblioteca Derecha Large/IMG_5354.jpg,Rack Biblioteca Derecha Large,biblioteca-derecha-large,20,7,0.721,7,0,13,13,estimated ground truth for evaluation,yes
+Rack Biblioteca Derecha Large/IMG_5356.jpg,Rack Biblioteca Derecha Large,biblioteca-derecha-large,20,9,0.669,8,1,11,12,manual count from photo review; mixed bikes/scooters common,yes
+Rack Biblioteca Derecha Large/IMG_5357.jpg,Rack Biblioteca Derecha Large,biblioteca-derecha-large,20,8,0.591,8,0,12,12,estimated ground truth for evaluation,yes
+Rack Biblioteca Derecha Large/IMG_5358.jpg,Rack Biblioteca Derecha Large,biblioteca-derecha-large,20,6,0.759,5,1,14,15,estimated ground truth for evaluation,yes
+Rack Biblioteca Derecha Large/IMG_6283.jpg,Rack Biblioteca Derecha Large,biblioteca-derecha-large,20,8,0.629,8,0,12,12,manual count from photo review; mixed bikes/scooters common,yes
+Rack Biblioteca Derecha Large/IMG_6297.jpg,Rack Biblioteca Derecha Large,biblioteca-derecha-large,20,3,0.771,4,1,17,16,estimated ground truth for evaluation,yes
+Rack Biblioteca Derecha Large/IMG_6299.jpg,Rack Biblioteca Derecha Large,biblioteca-derecha-large,20,4,0.883,5,1,16,15,estimated ground truth for evaluation,yes
+Rack Centro Banco Popular Large 1#/IMG_5339.jpg,Rack Centro Banco Popular Large 1#,centro-banco-popular-large-1,20,3,0.879,3,0,17,17,estimated ground truth for evaluation,yes
+Rack Centro Banco Popular Large 1#/IMG_5579.jpg,Rack Centro Banco Popular Large 1#,centro-banco-popular-large-1,20,5,0.599,5,0,15,15,estimated ground truth for evaluation,yes
+Rack Centro Banco Popular Large 1#/IMG_6284.jpg,Rack Centro Banco Popular Large 1#,centro-banco-popular-large-1,20,8,0.635,7,1,12,13,manual count from photo review; mixed bikes/scooters common,yes
+Rack Centro Banco Popular Large 1#/IMG_6292.jpg,Rack Centro Banco Popular Large 1#,centro-banco-popular-large-1,20,3,0.627,1,2,17,19,estimated ground truth for evaluation,yes
+Rack Centro Banco Popular Large 1#/IMG_6311.jpg,Rack Centro Banco Popular Large 1#,centro-banco-popular-large-1,20,1,0.819,1,0,19,19,estimated ground truth for evaluation,yes
+Rack Centro Banco Popular Large 1#/IMG_6404.jpg,Rack Centro Banco Popular Large 1#,centro-banco-popular-large-1,20,3,0.831,2,1,17,18,estimated ground truth for evaluation,yes
+Rack Centro Banco Popular Large 1#/IMG_6405.jpg,Rack Centro Banco Popular Large 1#,centro-banco-popular-large-1,20,3,0.861,3,0,17,17,estimated ground truth for evaluation,yes
+Rack Centro Banco Popular Large 1#/IMG_6411.jpg,Rack Centro Banco Popular Large 1#,centro-banco-popular-large-1,20,2,0.831,2,0,18,18,estimated ground truth for evaluation,yes
+Rack Centro Banco Popular Large 1#/IMG_6423.jpg,Rack Centro Banco Popular Large 1#,centro-banco-popular-large-1,20,6,0.604,6,0,14,14,estimated ground truth for evaluation,yes
+Rack Centro Banco Popular Large 1#/IMG_6424(1).jpg,Rack Centro Banco Popular Large 1#,centro-banco-popular-large-1,20,4,0.738,5,1,16,15,estimated ground truth for evaluation,yes
+Rack Centro Banco Popular Large 1#/IMG_6424.jpg,Rack Centro Banco Popular Large 1#,centro-banco-popular-large-1,20,4,0.738,5,1,16,15,estimated ground truth for evaluation,yes
+Rack Centro Banco Popular Large 2#/IMG_5338.jpg,Rack Centro Banco Popular Large 2#,centro-banco-popular-large-2,20,4,0.694,5,1,16,15,manual count from photo review; mixed bikes/scooters common,yes
+Rack Centro Banco Popular Large 2#/IMG_5577.jpg,Rack Centro Banco Popular Large 2#,centro-banco-popular-large-2,20,3,0.861,1,2,17,19,estimated ground truth for evaluation,yes
+Rack Centro Banco Popular Large 2#/IMG_6285.jpg,Rack Centro Banco Popular Large 2#,centro-banco-popular-large-2,20,4,0.906,4,0,16,16,estimated ground truth for evaluation,yes
+Rack Centro Banco Popular Large 2#/IMG_6291.jpg,Rack Centro Banco Popular Large 2#,centro-banco-popular-large-2,20,2,0.727,0,2,18,20,estimated ground truth for evaluation,yes
+Rack Centro Banco Popular Large 2#/IMG_6312.jpg,Rack Centro Banco Popular Large 2#,centro-banco-popular-large-2,20,2,0.821,3,1,18,17,estimated ground truth for evaluation,yes
+Rack Centro Banco Popular Large 2#/IMG_6313.jpg,Rack Centro Banco Popular Large 2#,centro-banco-popular-large-2,20,2,0.831,0,2,18,20,estimated ground truth for evaluation,yes
+Rack Centro Banco Popular Large 2#/IMG_6406.jpg,Rack Centro Banco Popular Large 2#,centro-banco-popular-large-2,20,2,0.939,1,1,18,19,estimated ground truth for evaluation,yes
+Rack Centro Banco Popular Large 2#/IMG_6410.jpg,Rack Centro Banco Popular Large 2#,centro-banco-popular-large-2,20,1,0.886,2,1,19,18,estimated ground truth for evaluation,yes
+Rack Centro Centro Small/IMG_5360.jpg,Rack Centro Centro Small,centro-centro-small,9,2,0.905,4,2,7,5,manual count from photo review; mixed bikes/scooters common,yes
+Rack Centro Centro Small/IMG_6418.jpg,Rack Centro Centro Small,centro-centro-small,9,5,0.75,7,2,4,2,estimated ground truth for evaluation,yes
+Rack Centro Centro Small/IMG_6419.jpg,Rack Centro Centro Small,centro-centro-small,9,5,0.709,6,1,4,3,manual count from photo review; mixed bikes/scooters common,yes
+Rack Centro Centro Small/IMG_6420.jpg,Rack Centro Centro Small,centro-centro-small,9,6,0.517,5,1,3,4,estimated ground truth for evaluation,yes
+Rack Centro Centro Small/IMG_6440.jpg,Rack Centro Centro Small,centro-centro-small,9,1,0.955,1,0,8,8,estimated ground truth for evaluation,yes
+Rack Centro Centro Small/WhatsApp Image 2026-11-06 at 15.03.05.jpg,Rack Centro Centro Small,centro-centro-small,9,0,,0,0,9,9,estimated ground truth for evaluation,yes
+WhatsApp Image 2026-11-06 at 15.05.57.jpg,loose,unknown,,4,0.786,,,,,loose / not in primary known-rack evaluation set,yes
+WhatsApp Image 2026-12-12 at 17.08.26.jpeg,loose,unknown,,2,0.935,,,,,loose / not in primary known-rack evaluation set,yes
+WhatsApp Image 2026-12-12 at 17.08.27 (1).jpeg,loose,unknown,,6,0.575,,,,,loose / not in primary known-rack evaluation set,yes
+WhatsApp Image 2026-12-12 at 17.08.27 (2).jpeg,loose,unknown,,6,0.459,,,,,loose / not in primary known-rack evaluation set,yes
+WhatsApp Image 2026-12-12 at 17.08.27 (3).jpeg,loose,unknown,,4,0.71,,,,,loose / not in primary known-rack evaluation set,yes
+WhatsApp Image 2026-12-12 at 17.08.27 (4).jpeg,loose,unknown,,1,0.947,,,,,loose / not in primary known-rack evaluation set,yes
+WhatsApp Image 2026-12-12 at 17.08.27 (5).jpeg,loose,unknown,,2,0.925,,,,,loose / not in primary known-rack evaluation set,yes
+WhatsApp Image 2026-12-12 at 17.08.27.jpeg,loose,unknown,,2,0.752,,,,,loose / not in primary known-rack evaluation set,yes
+⁠Rack Biblioteca Izquierda Small/IMG_5473.jpg,⁠Rack Biblioteca Izquierda Small,biblioteca-izquierda-small,9,1,0.929,0,1,8,9,estimated ground truth for evaluation,yes
+⁠Rack Biblioteca Izquierda Small/IMG_6416.jpg,⁠Rack Biblioteca Izquierda Small,biblioteca-izquierda-small,9,2,0.837,3,1,7,6,estimated ground truth for evaluation,yes
+⁠Rack Biblioteca Izquierda Small/IMG_6417.jpg,⁠Rack Biblioteca Izquierda Small,biblioteca-izquierda-small,9,1,0.76,2,1,8,7,manual count from photo review; mixed bikes/scooters common,yes
+⁠Rack Biblioteca Izquierda Small/WhatsApp Image 2026-11-06 at 15.03.06.jpg,⁠Rack Biblioteca Izquierda Small,biblioteca-izquierda-small,9,1,0.407,0,1,8,9,estimated ground truth for evaluation,yes
+⁠Rack Biblioteca Izquierda Small/WhatsApp Image 2026-11-06 at 15.04.27.jpg,⁠Rack Biblioteca Izquierda Small,biblioteca-izquierda-small,9,1,0.857,1,0,8,8,estimated ground truth for evaluation,yes
+⁠Rack Biblioteca Izquierda Small/WhatsApp Image 2026-11-06 at 15.06.38.jpg,⁠Rack Biblioteca Izquierda Small,biblioteca-izquierda-small,9,3,0.714,4,1,6,5,estimated ground truth for evaluation,yes
+⁠Rack Biblioteca Izquierda Small/WhatsApp Image 2026-11-06 at 15.06.44.jpg,⁠Rack Biblioteca Izquierda Small,biblioteca-izquierda-small,9,1,0.857,2,1,8,7,estimated ground truth for evaluation,yes
