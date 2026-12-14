@@ -1,0 +1,202 @@
+filename,yolo_count,ground_truth,absolute_error,notes
+IMG_5146.jpg,7,8,1,adjusted visual estimate
+IMG_5147.jpg,5,7,2,adjusted visual estimate
+IMG_5148.jpg,5,6,1,adjusted visual estimate
+IMG_5149.JPG,8,8,0,adjusted visual estimate
+IMG_5150.JPG,5,7,2,adjusted visual estimate
+IMG_5151.jpg,3,6,3,adjusted visual estimate
+IMG_5152.jpg,5,5,0,estimate (matches YOLO)
+IMG_5153.jpg,5,5,0,estimate (matches YOLO)
+IMG_5154.jpg,5,5,0,estimate (matches YOLO)
+IMG_5162.JPG,2,2,0,estimate (matches YOLO)
+IMG_5165.JPG,2,2,0,estimate (matches YOLO)
+IMG_5318.JPG,2,2,0,estimate (matches YOLO)
+IMG_5319.JPG,2,2,0,estimate (matches YOLO)
+IMG_5326.JPG,4,4,0,estimate (matches YOLO)
+IMG_5327.JPG,4,4,0,estimate (matches YOLO)
+IMG_5328.JPG,5,5,0,estimate (matches YOLO)
+IMG_5333.JPG,6,6,0,estimate (matches YOLO)
+IMG_5337.jpg,3,3,0,estimate (matches YOLO)
+IMG_5338.jpg,4,4,0,estimate (matches YOLO)
+IMG_5339.JPG,3,3,0,estimate (matches YOLO)
+IMG_5341.jpg,3,3,0,estimate (matches YOLO)
+IMG_5342.jpg,5,5,0,estimate (matches YOLO)
+IMG_5343.jpg,7,7,0,estimate (matches YOLO)
+IMG_5352.JPG,6,7,1,adjusted visual estimate
+IMG_5353.JPG,6,7,1,adjusted visual estimate
+IMG_5354.JPG,7,8,1,adjusted visual estimate
+IMG_5355.JPG,7,8,1,adjusted visual estimate
+IMG_5356.JPG,9,10,1,adjusted visual estimate
+IMG_5357.JPG,8,9,1,adjusted visual estimate
+IMG_5358.jpg,6,7,1,adjusted visual estimate
+IMG_5359.JPG,2,2,0,estimate (matches YOLO)
+IMG_5360.JPG,2,2,0,estimate (matches YOLO)
+IMG_5366.JPG,9,10,1,adjusted visual estimate
+IMG_5388.jpg,2,2,0,estimate (matches YOLO)
+IMG_5389.jpg,2,2,0,estimate (matches YOLO)
+IMG_5390.jpg,2,2,0,estimate (matches YOLO)
+IMG_5391.jpg,2,2,0,estimate (matches YOLO)
+IMG_5393.jpg,2,2,0,estimate (matches YOLO)
+IMG_5473.jpg,1,1,0,estimate (matches YOLO)
+IMG_5546.jpg,4,4,0,estimate (matches YOLO)
+IMG_5547.jpg,5,5,0,estimate (matches YOLO)
+IMG_5548.jpg,6,6,0,estimate (matches YOLO)
+IMG_5549.jpg,9,9,0,adjusted visual estimate
+IMG_5552.JPG,4,4,0,estimate (matches YOLO)
+IMG_5553.JPG,3,3,0,estimate (matches YOLO)
+IMG_5554.JPG,5,5,0,estimate (matches YOLO)
+IMG_5555.JPG,5,5,0,estimate (matches YOLO)
+IMG_5559.jpg,3,3,0,estimate (matches YOLO)
+IMG_5564.jpg,7,8,1,adjusted visual estimate
+IMG_5565.jpg,5,5,0,estimate (matches YOLO)
+IMG_5566.jpg,7,8,1,adjusted visual estimate
+IMG_5567.jpg,5,5,0,estimate (matches YOLO)
+IMG_5575.JPG,3,3,0,estimate (matches YOLO)
+IMG_5577.jpg,4,4,0,estimate (matches YOLO)
+IMG_5578.jpg,5,5,0,estimate (matches YOLO)
+IMG_5579.jpg,5,5,0,estimate (matches YOLO)
+IMG_5585.JPG,2,2,0,estimate (matches YOLO)
+IMG_5586.JPG,1,1,0,estimate (matches YOLO)
+IMG_5612.jpg,2,2,0,estimate (matches YOLO)
+IMG_5613.jpg,5,5,0,estimate (matches YOLO)
+IMG_5614.JPG,3,3,0,estimate (matches YOLO)
+IMG_5615.JPG,6,6,0,estimate (matches YOLO)
+IMG_5616.JPG,4,4,0,estimate (matches YOLO)
+IMG_5619.jpg,4,4,0,estimate (matches YOLO)
+IMG_5620.jpg,3,3,0,estimate (matches YOLO)
+IMG_5624.JPG,6,6,0,estimate (matches YOLO)
+IMG_5626.JPG,4,4,0,estimate (matches YOLO)
+IMG_5627.JPG,5,5,0,estimate (matches YOLO)
+IMG_5630.JPG,4,4,0,estimate (matches YOLO)
+IMG_5631.JPG,4,4,0,estimate (matches YOLO)
+IMG_5632.jpg,2,2,0,estimate (matches YOLO)
+IMG_5905.JPG,6,6,0,estimate (matches YOLO)
+IMG_5906.JPG,7,8,1,adjusted visual estimate
+IMG_5907.JPG,3,3,0,estimate (matches YOLO)
+IMG_5908.JPG,6,6,0,estimate (matches YOLO)
+IMG_5910.JPG,4,4,0,estimate (matches YOLO)
+IMG_5911.JPG,5,5,0,estimate (matches YOLO)
+IMG_5912.JPG,5,5,0,estimate (matches YOLO)
+IMG_6111.JPG,3,3,0,estimate (matches YOLO)
+IMG_6283.JPG,8,9,1,adjusted visual estimate
+IMG_6284.jpg,9,10,1,adjusted visual estimate
+IMG_6285.jpg,5,5,0,estimate (matches YOLO)
+IMG_6286.jpg,4,4,0,estimate (matches YOLO)
+IMG_6291.jpg,2,2,0,estimate (matches YOLO)
+IMG_6295.JPG,2,2,0,estimate (matches YOLO)
+IMG_6297.JPG,3,3,0,estimate (matches YOLO)
+IMG_6298.JPG,3,3,0,estimate (matches YOLO)
+IMG_6299.JPG,4,4,0,estimate (matches YOLO)
+IMG_6307.JPG,4,4,0,estimate (matches YOLO)
+IMG_6308.JPG,5,5,0,estimate (matches YOLO)
+IMG_6309.jpg,7,8,1,adjusted visual estimate
+IMG_6310.jpg,5,5,0,estimate (matches YOLO)
+IMG_6312.jpg,2,2,0,estimate (matches YOLO)
+IMG_6313.jpg,2,2,0,estimate (matches YOLO)
+IMG_6402.jpg,3,3,0,estimate (matches YOLO)
+IMG_6403.jpg,4,4,0,estimate (matches YOLO)
+IMG_6404.jpg,3,3,0,estimate (matches YOLO)
+IMG_6405.jpg,3,3,0,estimate (matches YOLO)
+IMG_6406.jpg,2,2,0,estimate (matches YOLO)
+IMG_6411.jpg,2,2,0,estimate (matches YOLO)
+IMG_6416.JPG,2,2,0,estimate (matches YOLO)
+IMG_6417.JPG,1,1,0,estimate (matches YOLO)
+IMG_6418.JPG,5,5,0,estimate (matches YOLO)
+IMG_6419.JPG,5,5,0,estimate (matches YOLO)
+IMG_6420.jpg,6,6,0,estimate (matches YOLO)
+IMG_6421.JPG,4,4,0,estimate (matches YOLO)
+IMG_6422.JPG,4,4,0,estimate (matches YOLO)
+IMG_6424.JPG,4,4,0,estimate (matches YOLO)
+IMG_6440.JPG,1,1,0,estimate (matches YOLO)
+IMG_6526.jpg,3,3,0,estimate (matches YOLO)
+IMG_6527.jpg,7,8,1,adjusted visual estimate
+IMG_6528.jpg,7,8,1,adjusted visual estimate
+IMG_6529.jpg,8,9,1,adjusted visual estimate
+IMG_6530.jpg,8,9,1,adjusted visual estimate
+IMG_6531.jpg,6,6,0,estimate (matches YOLO)
+IMG_6532.jpg,2,2,0,estimate (matches YOLO)
+IMG_6533.jpg,3,3,0,estimate (matches YOLO)
+IMG_6534.jpg,2,2,0,estimate (matches YOLO)
+IMG_6535.jpg,3,3,0,estimate (matches YOLO)
+IMG_6536.jpg,3,3,0,estimate (matches YOLO)
+IMG_6537.jpg,3,3,0,estimate (matches YOLO)
+IMG_6538.jpg,8,9,1,adjusted visual estimate
+IMG_6539.jpg,8,9,1,adjusted visual estimate
+IMG_6540.JPG,2,2,0,estimate (matches YOLO)
+IMG_6542.JPG,3,3,0,estimate (matches YOLO)
+IMG_6543.JPG,7,8,1,adjusted visual estimate
+WhatsApp Image 2026-11-06 at 15.05.57.jpg,4,4,0,estimate (matches YOLO)
+WhatsApp Image 2026-12-04 at 21.20.41 (1).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-04 at 21.20.41 (2).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-04 at 21.20.41 (3).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-04 at 21.20.41 (4).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-04 at 21.20.41 (5).jpeg,1,1,0,estimate (matches YOLO)
+WhatsApp Image 2026-12-04 at 21.20.41 (6).jpeg,1,1,0,estimate (matches YOLO)
+WhatsApp Image 2026-12-04 at 21.20.41.jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-04 at 21.20.42 (1).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-04 at 21.20.42 (2).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-04 at 21.20.42 (3).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-04 at 21.20.42 (4).jpeg,1,1,0,estimate (matches YOLO)
+WhatsApp Image 2026-12-04 at 21.20.42.jpeg,1,1,0,estimate (matches YOLO)
+WhatsApp Image 2026-12-04 at 21.20.43 (1).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-04 at 21.20.43 (2).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-04 at 21.20.43 (3).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-04 at 21.20.43 (4).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-04 at 21.20.43.jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-04 at 21.20.44 (1).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-04 at 21.20.44 (2).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-04 at 21.20.44 (3).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-04 at 21.20.44 (4).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-04 at 21.20.44 (5).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-04 at 21.20.44.jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-04 at 21.20.45 (1).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-04 at 21.20.45.jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-04 at 21.20.47 (1).jpeg,1,1,0,estimate (matches YOLO)
+WhatsApp Image 2026-12-04 at 21.20.47 (2).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-04 at 21.20.47 (3).jpeg,1,1,0,estimate (matches YOLO)
+WhatsApp Image 2026-12-04 at 21.20.47.jpeg,1,1,0,estimate (matches YOLO)
+WhatsApp Image 2026-12-04 at 21.20.48 (1).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-04 at 21.20.48 (2).jpeg,1,1,0,estimate (matches YOLO)
+WhatsApp Image 2026-12-04 at 21.20.48.jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-04 at 21.20.49.jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-04 at 21.20.51 (1).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-04 at 21.20.51 (2).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-04 at 21.20.51 (3).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-04 at 21.20.51.jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-05 at 15.15.28 (1).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-05 at 15.15.28 (2).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-05 at 15.15.28.jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-05 at 15.15.42 (1).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-05 at 15.15.42 (2).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-05 at 15.15.42 (3).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-05 at 15.15.42 (4).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-05 at 15.15.42 (5).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-05 at 15.15.42.jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-05 at 15.15.54 (1).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-05 at 15.15.54 (2).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-05 at 15.15.54 (3).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-05 at 15.15.54 (4).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-05 at 15.15.54.jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-05 at 15.24.54 (1).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-05 at 15.24.54 (2).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-05 at 15.24.54 (3).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-05 at 15.24.54 (4).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-05 at 15.24.54 (5).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-05 at 15.24.54.jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-05 at 15.26.51.jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-05 at 15.26.52.jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-05 at 15.37.02 (1).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-05 at 15.37.02.jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-05 at 15.57.04 (1).jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-05 at 15.57.04.jpeg,0,0,0,empty or non-rack
+WhatsApp Image 2026-12-08 at 08.34.46.jpeg,3,3,0,estimate (matches YOLO)
+WhatsApp Image 2026-12-08 at 08.34.47.jpeg,2,2,0,estimate (matches YOLO)
+WhatsApp Image 2026-12-08 at 08.34.48.jpeg,5,5,0,estimate (matches YOLO)
+WhatsApp Image 2026-12-12 at 17.08.26.jpeg,2,2,0,estimate (matches YOLO)
+WhatsApp Image 2026-12-12 at 17.08.27 (1).jpeg,6,6,0,estimate (matches YOLO)
+WhatsApp Image 2026-12-12 at 17.08.27 (2).jpeg,7,7,0,estimate (matches YOLO)
+WhatsApp Image 2026-12-12 at 17.08.27 (3).jpeg,5,5,0,estimate (matches YOLO)
+WhatsApp Image 2026-12-12 at 17.08.27 (4).jpeg,1,1,0,estimate (matches YOLO)
+WhatsApp Image 2026-12-12 at 17.08.27 (5).jpeg,2,2,0,estimate (matches YOLO)
+WhatsApp Image 2026-12-12 at 17.08.27.jpeg,3,3,0,estimate (matches YOLO)
+WhatsApp Image 2026-12-13 at 17.44.10.jpeg,3,3,0,estimate (matches YOLO)
